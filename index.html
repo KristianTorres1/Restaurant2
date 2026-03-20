@@ -1,0 +1,2319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FoodDesk – Online Food Delivery Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --green-900: #1a2e1e;
+      --green-800: #1e3a26;
+      --green-700: #2d5a3d;
+      --green-600: #3a7a52;
+      --green-500: #4a9e68;
+      --green-400: #6bbf85;
+      --green-100: #d4f0e0;
+      --green-50:  #f0faf5;
+      --orange:    #f97316;
+      --yellow:    #f59e0b;
+      --red:       #ef4444;
+      --purple:    #8b5cf6;
+      --blue:      #3b82f6;
+      --bg:        #f3f5f7;
+      --white:     #ffffff;
+      --card:      #ffffff;
+      --border:    #e8ecef;
+      --text:      #1a1a2e;
+      --muted:     #6b7280;
+      --sidebar-w: 258px;
+      --sidebar-w-sm: 72px;
+      --right-w:   310px;
+      --radius:    14px;
+      --shadow-sm: 0 1px 4px rgba(0,0,0,.06);
+      --shadow:    0 4px 16px rgba(0,0,0,.09);
+      --shadow-lg: 0 8px 32px rgba(0,0,0,.13);
+      --transition: .22s cubic-bezier(.4,0,.2,1);
+    }
+    /* DARK MODE */
+    body.dark {
+      --bg:     #0f1117;
+      --white:  #1a1d27;
+      --card:   #1a1d27;
+      --border: #2a2d3a;
+      --text:   #e8eaf0;
+      --muted:  #8892a4;
+      --green-50: #0d1f14;
+      --green-100: #1a3826;
+      --shadow-sm: 0 1px 4px rgba(0,0,0,.3);
+      --shadow:    0 4px 16px rgba(0,0,0,.4);
+      --shadow-lg: 0 8px 32px rgba(0,0,0,.5);
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+      transition: background .3s ease, color .3s ease;
+    }
+    button { cursor: pointer; border: none; background: none; font-family: inherit; }
+    input, textarea, select { font-family: inherit; outline: none; color: var(--text); }
+    img { display: block; }
+    ul { list-style: none; }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 99px; }
+
+    /* ===== SIDEBAR ===== */
+    .sidebar {
+      width: var(--sidebar-w);
+      min-width: var(--sidebar-w);
+      background: var(--green-800);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow-y: auto;
+      overflow-x: hidden;
+      transition: width var(--transition), min-width var(--transition), transform var(--transition);
+      z-index: 100;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .sidebar.collapsed { width: var(--sidebar-w-sm); min-width: var(--sidebar-w-sm); }
+    .sidebar-brand {
+      display: flex; align-items: center; gap: 10px;
+      padding: 20px 16px 18px;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      white-space: nowrap; overflow: hidden;
+    }
+    .brand-icon {
+      width: 40px; height: 40px; min-width: 40px;
+      background: var(--green-500); border-radius: 11px;
+      display: flex; align-items: center; justify-content: center; font-size: 20px;
+    }
+    .brand-text { font-size: 20px; font-weight: 900; letter-spacing: -.5px; transition: opacity var(--transition), width var(--transition); overflow: hidden; font-family: 'Playfair Display', serif; }
+    .brand-text span { color: var(--green-400); }
+    .sidebar.collapsed .brand-text { opacity: 0; width: 0; }
+
+    .sidebar-toggle {
+      position: absolute; top: 24px; right: -13px;
+      width: 26px; height: 26px;
+      background: var(--green-600); border: 2px solid var(--green-800);
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; color: #fff; font-size: 11px; z-index: 10;
+      transition: background var(--transition), transform var(--transition);
+    }
+    .sidebar-toggle:hover { background: var(--green-500); }
+    .sidebar.collapsed .sidebar-toggle { transform: rotate(180deg); }
+
+    .sidebar-section-label {
+      font-size: 10px; font-weight: 700; letter-spacing: 1.3px;
+      color: rgba(255,255,255,.35); text-transform: uppercase;
+      padding: 18px 18px 6px;
+      white-space: nowrap; transition: opacity var(--transition);
+    }
+    .sidebar.collapsed .sidebar-section-label { opacity: 0; }
+
+    .nav-item {
+      position: relative; margin: 2px 8px;
+      border-radius: 10px; cursor: pointer;
+      transition: background var(--transition);
+    }
+    .nav-item:hover { background: rgba(255,255,255,.08); }
+    .nav-item.active { background: rgba(255,255,255,.14); }
+    .nav-item.active::before {
+      content: ''; position: absolute; left: 0; top: 20%; bottom: 20%;
+      width: 3px; background: var(--green-400); border-radius: 0 4px 4px 0;
+    }
+    .nav-link {
+      display: flex; align-items: center; gap: 11px;
+      width: 100%; padding: 10px 12px;
+      color: rgba(255,255,255,.72); font-size: 13.5px; font-weight: 600;
+      white-space: nowrap;
+    }
+    .nav-item.active .nav-link { color: #fff; }
+    .nav-icon {
+      width: 36px; min-width: 36px; height: 36px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 17px; border-radius: 9px; transition: background var(--transition);
+    }
+    .nav-item.active .nav-icon { background: rgba(255,255,255,.12); }
+    .nav-label { flex: 1; transition: opacity var(--transition), width var(--transition); overflow: hidden; }
+    .sidebar.collapsed .nav-label { opacity: 0; width: 0; }
+    .nav-arrow { font-size: 10px; color: rgba(255,255,255,.35); transition: transform var(--transition), opacity var(--transition); }
+    .sidebar.collapsed .nav-arrow { opacity: 0; }
+    .nav-item.open > .nav-link .nav-arrow { transform: rotate(90deg); }
+
+    .sub-menu { overflow: hidden; max-height: 0; transition: max-height .38s cubic-bezier(.4,0,.2,1); }
+    .sub-menu.open { max-height: 500px; }
+    .sidebar.collapsed .sub-menu { max-height: 0 !important; }
+    .sub-item {
+      display: flex; align-items: center; gap: 8px;
+      padding: 8px 12px 8px 52px; font-size: 12.5px;
+      color: rgba(255,255,255,.52); cursor: pointer;
+      border-radius: 8px; margin: 1px 8px;
+      transition: all var(--transition);
+    }
+    .sub-item:hover { background: rgba(255,255,255,.07); color: rgba(255,255,255,.88); }
+    .sub-item.active { color: var(--green-400); background: rgba(255,255,255,.05); }
+    .sub-item::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; min-width: 6px; }
+
+    .sidebar-footer { padding: 12px; margin-top: auto; }
+    .upgrade-card {
+      background: linear-gradient(135deg, var(--green-700), var(--green-500));
+      border-radius: 14px; padding: 16px; position: relative; overflow: hidden;
+      transition: opacity var(--transition);
+    }
+    .sidebar.collapsed .upgrade-card { opacity: 0; pointer-events: none; }
+    .upgrade-dots {
+      position: absolute; right: -12px; top: -12px;
+      width: 60px; height: 60px; border-radius: 50%;
+      background: rgba(255,255,255,.1);
+    }
+    .upgrade-card h4 { font-size: 13px; font-weight: 800; color: #fff; margin-bottom: 5px; line-height: 1.35; }
+    .upgrade-card p { font-size: 11px; color: rgba(255,255,255,.72); margin-bottom: 12px; line-height: 1.45; }
+    .upgrade-btn {
+      background: #fff; color: var(--green-700); font-size: 12px; font-weight: 800;
+      padding: 7px 18px; border-radius: 20px; cursor: pointer;
+    }
+    .upgrade-btn:hover { background: var(--green-100); }
+    .sidebar-credits {
+      font-size: 10px; color: rgba(255,255,255,.3);
+      text-align: center; padding: 10px 8px 4px;
+      line-height: 1.5;
+    }
+
+    /* ===== LAYOUT ===== */
+    .app-body { display: flex; flex: 1; overflow: hidden; }
+    .main-area { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+
+    /* ===== HEADER ===== */
+    .header {
+      background: var(--white); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 12px;
+      padding: 0 22px; height: 66px; min-height: 66px; z-index: 50;
+      transition: background .3s ease, border-color .3s ease;
+    }
+    .hamburger {
+      width: 38px; height: 38px; border-radius: 9px;
+      display: none; align-items: center; justify-content: center;
+      background: var(--bg); cursor: pointer; font-size: 18px;
+      border: 1.5px solid var(--border);
+    }
+    .location-wrap {
+      display: flex; align-items: center; gap: 7px;
+      background: var(--bg); border: 1.5px solid var(--border);
+      border-radius: 25px; padding: 8px 14px;
+      cursor: pointer; white-space: nowrap;
+      transition: border-color var(--transition);
+    }
+    .location-wrap:hover { border-color: var(--green-500); }
+    .location-wrap select {
+      background: none; border: none; font-size: 13px; font-weight: 700;
+      cursor: pointer; color: var(--text);
+    }
+    .search-bar {
+      flex: 1; max-width: 500px; display: flex; align-items: center; gap: 10px;
+      background: var(--bg); border: 1.5px solid var(--border);
+      border-radius: 25px; padding: 9px 18px;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+    .search-bar:focus-within { border-color: var(--green-500); box-shadow: 0 0 0 3px rgba(74,158,104,.12); }
+    .search-bar input { flex: 1; background: none; border: none; font-size: 13.5px; color: var(--text); }
+    .search-bar input::placeholder { color: var(--muted); }
+    .header-right { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+    .notif-btn {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: var(--bg); border: 1.5px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      position: relative; cursor: pointer; font-size: 17px;
+    }
+    .notif-btn:hover { background: var(--green-50); border-color: var(--green-400); }
+    .notif-dot {
+      position: absolute; top: 8px; right: 8px;
+      width: 8px; height: 8px; background: var(--red); border-radius: 50%;
+      border: 2px solid var(--white);
+    }
+    .notif-count-badge {
+      position: absolute; top: -4px; right: -4px;
+      min-width: 18px; height: 18px; background: var(--red);
+      border-radius: 99px; color: #fff; font-size: 10px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      border: 2px solid var(--white); padding: 0 3px;
+    }
+    .dark-toggle {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: var(--bg); border: 1.5px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 17px; transition: all var(--transition);
+    }
+    .dark-toggle:hover { background: var(--green-50); border-color: var(--green-400); }
+    .user-profile {
+      display: flex; align-items: center; gap: 8px; cursor: pointer;
+      padding: 5px 10px 5px 5px; border-radius: 25px;
+    }
+    .user-profile:hover { background: var(--bg); }
+    .user-avatar { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 2.5px solid var(--green-400); }
+    .user-name { font-size: 13.5px; font-weight: 800; }
+    .user-chevron { font-size: 10px; color: var(--muted); }
+
+    /* ===== CONTENT ===== */
+    .content-scroll { flex: 1; overflow-y: auto; padding: 24px; display: flex; flex-direction: column; gap: 28px; }
+    .page { display: none; }
+    .page.active { display: block; animation: fadeUp .35s ease; }
+
+    /* ===== HERO BANNER ===== */
+    .hero-banner {
+      border-radius: 22px; overflow: hidden;
+      background: linear-gradient(135deg, #b91c1c 0%, #dc2626 40%, #ea580c 100%);
+      min-height: 195px; position: relative;
+      display: flex; align-items: center; padding: 28px 32px;
+      box-shadow: var(--shadow-lg);
+    }
+    .hero-content { flex: 1; color: #fff; z-index: 2; max-width: 55%; }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.3);
+      border-radius: 20px; padding: 4px 12px; font-size: 11px; font-weight: 700;
+      letter-spacing: .5px; text-transform: uppercase; margin-bottom: 12px;
+    }
+    .hero-title { font-size: clamp(22px, 4vw, 38px); font-weight: 900; line-height: 1.15; margin-bottom: 6px; font-family: 'Playfair Display', serif; }
+    .hero-title .hl { color: #fde68a; }
+    .hero-sub { font-size: 13px; opacity: .85; margin-bottom: 18px; }
+    .hero-btns { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .hero-price { background: rgba(255,255,255,.18); border: 2px solid rgba(255,255,255,.6); border-radius: 50px; padding: 8px 22px; font-size: 24px; font-weight: 900; }
+    .hero-order-btn {
+      background: #fbbf24; color: #7c2d12; border-radius: 50px; padding: 10px 24px;
+      font-size: 14px; font-weight: 800; cursor: pointer;
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+    .hero-order-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+    .hero-img {
+      position: absolute; right: 20px; top: 50%; transform: translateY(-50%);
+      width: 195px; height: 195px; border-radius: 50%; object-fit: cover;
+      box-shadow: 0 0 40px rgba(0,0,0,.3); opacity: .92;
+    }
+
+    /* ===== STATS ===== */
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 14px; }
+    .stat-card {
+      background: var(--card); border-radius: 16px; padding: 18px;
+      box-shadow: var(--shadow-sm); border-left: 4px solid transparent;
+      transition: background .3s ease, transform var(--transition), box-shadow var(--transition);
+      cursor: default;
+    }
+    .stat-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+    .stat-card:nth-child(1) { border-color: var(--green-500); }
+    .stat-card:nth-child(2) { border-color: var(--orange); }
+    .stat-card:nth-child(3) { border-color: var(--purple); }
+    .stat-card:nth-child(4) { border-color: var(--yellow); }
+    .stat-label { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 8px; }
+    .stat-value { font-size: 24px; font-weight: 900; transition: all .4s ease; }
+    .stat-change { font-size: 11px; color: var(--green-600); font-weight: 600; margin-top: 4px; }
+
+    /* ===== SECTION HEADER ===== */
+    .sec-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .sec-title { font-size: 20px; font-weight: 800; font-family: 'Playfair Display', serif; }
+    .view-all { font-size: 13px; color: var(--green-600); font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 3px; }
+    .view-all:hover { color: var(--green-500); }
+
+    /* ===== CATEGORIES ===== */
+    .cats-row { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 6px; }
+    .cat-card {
+      min-width: 88px; background: var(--card); border: 2px solid var(--border);
+      border-radius: 16px; padding: 14px 10px; display: flex; flex-direction: column;
+      align-items: center; gap: 8px; cursor: pointer; flex-shrink: 0;
+      transition: all var(--transition);
+    }
+    .cat-card:hover { border-color: var(--green-400); transform: translateY(-3px); box-shadow: var(--shadow); }
+    .cat-card.active { border-color: var(--green-500); background: var(--green-50); }
+    .cat-icon { font-size: 28px; }
+    .cat-name { font-size: 12px; font-weight: 700; text-align: center; }
+    .cat-cnt  { font-size: 10px; color: var(--muted); }
+
+    /* ===== DISH CARDS ===== */
+    .dishes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 18px; }
+    .dish-card {
+      background: var(--card); border-radius: 20px; overflow: hidden;
+      position: relative; box-shadow: var(--shadow-sm); cursor: pointer;
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+    .dish-card:hover { transform: translateY(-5px); box-shadow: var(--shadow); }
+    .dish-img-w { position: relative; height: 150px; overflow: hidden; }
+    .dish-img { width: 100%; height: 100%; object-fit: cover; transition: transform .45s ease; }
+    .dish-card:hover .dish-img { transform: scale(1.07); }
+    .dish-badge {
+      position: absolute; top: 10px; left: 10px;
+      background: var(--red); color: #fff; font-size: 10px; font-weight: 700;
+      padding: 3px 9px; border-radius: 20px;
+    }
+    .dish-badge.exclusive { background: var(--green-600); }
+    .dish-badge.discount  { background: var(--orange); }
+    .dish-badge.new       { background: var(--purple); }
+    .dish-badge.hot       { background: #dc2626; }
+    .dish-fav {
+      position: absolute; top: 10px; right: 10px;
+      width: 30px; height: 30px; border-radius: 50%; background: #fff;
+      box-shadow: var(--shadow-sm); display: flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 14px; transition: transform var(--transition);
+    }
+    .dish-fav:hover { transform: scale(1.2); }
+    .dish-info { padding: 12px 14px; }
+    .dish-rating { display: flex; align-items: center; gap: 2px; margin-bottom: 6px; }
+    .star { color: #d1d5db; font-size: 13px; }
+    .star.on { color: #f59e0b; }
+    .dish-name { font-size: 14px; font-weight: 700; margin-bottom: 10px; }
+    .dish-cat-tag { font-size: 10px; color: var(--muted); font-weight: 600; background: var(--bg); border-radius: 6px; padding: 2px 6px; display: inline-block; margin-bottom: 6px; }
+    .dish-foot { display: flex; align-items: center; justify-content: space-between; }
+    .dish-price { font-size: 17px; font-weight: 900; color: var(--green-700); }
+    .add-btn {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: var(--green-600); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 21px; line-height: 1; cursor: pointer;
+      transition: all var(--transition);
+      box-shadow: 0 3px 10px rgba(46,122,73,.35);
+    }
+    .add-btn:hover { background: var(--green-500); transform: scale(1.1); }
+    .add-btn:active { transform: scale(.93); }
+
+    /* ===== RESTAURANT MENU PAGE ===== */
+    .rest-menu-header {
+      display: flex; align-items: center; gap: 16px; margin-bottom: 24px;
+      background: var(--card); border-radius: 18px; padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .rest-menu-img { width: 80px; height: 80px; border-radius: 14px; object-fit: cover; flex-shrink: 0; }
+    .rest-menu-info { flex: 1; }
+    .rest-menu-name { font-size: 22px; font-weight: 800; font-family: 'Playfair Display', serif; margin-bottom: 4px; }
+    .rest-menu-meta { font-size: 12px; color: var(--muted); display: flex; gap: 12px; flex-wrap: wrap; }
+    .back-btn {
+      background: var(--bg); border: 1.5px solid var(--border);
+      border-radius: 10px; padding: 8px 16px; font-size: 13px; font-weight: 700;
+      cursor: pointer; display: flex; align-items: center; gap: 6px;
+      transition: all var(--transition); color: var(--text);
+    }
+    .back-btn:hover { border-color: var(--green-500); color: var(--green-600); }
+
+    /* ===== RECENT ORDERS STRIP ===== */
+    .orders-row { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 8px; }
+    .order-card {
+      min-width: 215px; background: var(--card); border-radius: 18px;
+      overflow: hidden; box-shadow: var(--shadow-sm); flex-shrink: 0; cursor: pointer;
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+    .order-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+    .order-img-w { position: relative; }
+    .order-img { width: 100%; height: 120px; object-fit: cover; }
+    .order-fav {
+      position: absolute; top: 10px; right: 10px;
+      width: 28px; height: 28px; border-radius: 50%;
+      background: rgba(255,255,255,.9); display: flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 13px;
+    }
+    .order-info { padding: 10px 12px; }
+    .order-name { font-size: 13px; font-weight: 700; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .order-price { font-size: 15px; font-weight: 900; color: var(--green-700); margin-bottom: 5px; }
+    .order-meta { font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 5px; }
+
+    /* ===== RIGHT PANEL ===== */
+    .right-panel {
+      width: var(--right-w); min-width: var(--right-w);
+      background: var(--white); border-left: 1px solid var(--border);
+      display: flex; flex-direction: column;
+      height: 100vh; overflow-y: auto;
+      transition: transform var(--transition), background .3s ease;
+      z-index: 90; flex-shrink: 0;
+    }
+    .right-inner { padding: 20px; display: flex; flex-direction: column; gap: 20px; }
+
+    .rp-title { font-size: 15px; font-weight: 800; margin-bottom: 12px; }
+    .balance-card {
+      background: linear-gradient(135deg, var(--green-800) 0%, var(--green-600) 100%);
+      border-radius: 16px; padding: 18px; color: #fff; position: relative; overflow: hidden;
+      box-shadow: 0 6px 24px rgba(30,58,38,.28);
+    }
+    .balance-card::after {
+      content: ''; position: absolute; width: 130px; height: 130px; border-radius: 50%;
+      background: rgba(255,255,255,.07); top: -40px; right: -30px;
+    }
+    .bal-label { font-size: 11px; opacity: .7; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; margin-bottom: 4px; }
+    .bal-amount { font-size: 30px; font-weight: 900; letter-spacing: -1px; margin-bottom: 16px; transition: all .4s ease; }
+    .bal-actions { display: flex; gap: 10px; }
+    .bal-btn {
+      flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px;
+      background: rgba(255,255,255,.18); border: 1.5px solid rgba(255,255,255,.3);
+      color: #fff; border-radius: 25px; padding: 8px;
+      font-size: 12px; font-weight: 700; cursor: pointer;
+      transition: background var(--transition);
+    }
+    .bal-btn:hover { background: rgba(255,255,255,.3); }
+
+    .addr-card {
+      background: var(--bg); border-radius: 12px; padding: 12px 14px;
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 10px; border: 1.5px solid var(--border);
+    }
+    .addr-icon-wrap {
+      width: 34px; height: 34px; min-width: 34px; border-radius: 50%;
+      background: var(--green-100); display: flex; align-items: center; justify-content: center; font-size: 17px;
+    }
+    .addr-street { font-size: 13px; font-weight: 700; }
+    .addr-city   { font-size: 11px; color: var(--muted); }
+    .change-btn {
+      margin-left: auto; background: var(--white); border: 1.5px solid var(--border);
+      border-radius: 8px; padding: 5px 11px; font-size: 11px; font-weight: 700;
+      cursor: pointer; transition: all var(--transition); color: var(--text);
+    }
+    .change-btn:hover { border-color: var(--green-500); color: var(--green-600); }
+    .addr-note-txt { font-size: 11px; color: var(--muted); margin-bottom: 10px; line-height: 1.5; padding: 0 2px; }
+    .addr-action-btns { display: flex; gap: 8px; }
+    .addr-action-btn {
+      flex: 1; background: var(--white); border: 1.5px dashed var(--border);
+      border-radius: 10px; padding: 8px; font-size: 12px; font-weight: 600; cursor: pointer;
+      transition: all var(--transition); color: var(--text);
+    }
+    .addr-action-btn:hover { border-color: var(--green-500); color: var(--green-600); background: var(--green-50); }
+
+    /* Cart */
+    .cart-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .cart-hd-title { font-size: 15px; font-weight: 800; }
+    .cart-hd-count { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .cart-empty { text-align: center; padding: 28px 10px; color: var(--muted); font-size: 13px; }
+    .cart-empty-ic { font-size: 40px; margin-bottom: 8px; }
+    .cart-items-list { display: flex; flex-direction: column; gap: 10px; }
+    .cart-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px; background: var(--bg); border-radius: 12px;
+      animation: slideIn .25s ease;
+    }
+    .cart-item-img { width: 44px; height: 44px; border-radius: 10px; object-fit: cover; flex-shrink: 0; }
+    .cart-item-info { flex: 1; min-width: 0; }
+    .cart-item-name { font-size: 12.5px; font-weight: 700; margin-bottom: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cart-item-sub  { font-size: 10.5px; color: var(--muted); }
+    .cart-qty-ctrl { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .qty-btn {
+      width: 24px; height: 24px; border-radius: 6px;
+      background: var(--white); border: 1.5px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 700; cursor: pointer; line-height: 1; color: var(--text);
+      transition: all var(--transition);
+    }
+    .qty-btn:hover { background: var(--green-600); color: #fff; border-color: var(--green-600); }
+    .qty-val { font-size: 13px; font-weight: 800; min-width: 16px; text-align: center; }
+    .cart-item-price { font-size: 12px; font-weight: 800; color: var(--green-700); width: 46px; text-align: right; flex-shrink: 0; }
+    .cart-summary { margin-top: 14px; padding-top: 2px; }
+    .cart-sum-row { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+    .cart-sum-row.total { font-size: 15px; font-weight: 800; color: var(--text); border-top: 1px solid var(--border); padding-top: 10px; margin-top: 4px; }
+    .checkout-btn {
+      width: 100%; background: linear-gradient(135deg, var(--green-800), var(--green-500));
+      color: #fff; border-radius: 30px; padding: 13px;
+      font-size: 14px; font-weight: 800; cursor: pointer; margin-top: 14px;
+      transition: all var(--transition); box-shadow: 0 4px 16px rgba(46,122,73,.35);
+    }
+    .checkout-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(46,122,73,.45); }
+
+    .voucher-banner {
+      background: linear-gradient(135deg, var(--green-700) 0%, #2d6a4f 100%);
+      border-radius: 14px; padding: 14px; color: #fff;
+      display: flex; align-items: center; gap: 12px; overflow: hidden;
+    }
+    .voucher-info h4 { font-size: 13px; font-weight: 800; margin-bottom: 4px; line-height: 1.3; }
+    .voucher-info p  { font-size: 11px; opacity: .8; line-height: 1.4; }
+    .voucher-img { width: 58px; height: 58px; border-radius: 10px; object-fit: cover; flex-shrink: 0; }
+
+    /* ===== PAGES ===== */
+    .restaurants-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; }
+    .rest-card {
+      background: var(--card); border-radius: 18px; overflow: hidden;
+      box-shadow: var(--shadow-sm); cursor: pointer;
+      transition: all var(--transition);
+    }
+    .rest-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+    .rest-card img { width: 100%; height: 140px; object-fit: cover; transition: transform .4s ease; }
+    .rest-card:hover img { transform: scale(1.05); }
+    .rest-info { padding: 14px; }
+    .rest-name { font-size: 15px; font-weight: 800; margin-bottom: 3px; }
+    .rest-cuisine { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .rest-meta { font-size: 11px; color: var(--muted); display: flex; gap: 6px; flex-wrap: wrap; }
+    .rest-open-badge { font-size: 10px; font-weight: 700; background: #d1fae5; color: #065f46; border-radius: 20px; padding: 3px 10px; display: inline-block; margin-top: 6px; }
+    .view-menu-btn {
+      width: 100%; margin-top: 10px; background: var(--green-600); color: #fff;
+      border-radius: 10px; padding: 9px; font-size: 13px; font-weight: 700;
+      cursor: pointer; transition: all var(--transition);
+    }
+    .view-menu-btn:hover { background: var(--green-500); }
+
+    .drivers-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 18px; }
+    .driver-card {
+      background: var(--card); border-radius: 18px; padding: 20px;
+      text-align: center; box-shadow: var(--shadow-sm);
+      transition: all var(--transition);
+    }
+    .driver-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+    .driver-av { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 3px solid var(--green-400); margin: 0 auto 10px; }
+    .driver-name { font-size: 14px; font-weight: 800; margin-bottom: 6px; }
+    .driver-status { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 20px; display: inline-block; }
+    .driver-status.online  { background: #d1fae5; color: #065f46; }
+    .driver-status.offline { background: #fee2e2; color: #991b1b; }
+    .driver-rating { font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+    .data-table { width: 100%; border-collapse: collapse; }
+    .data-table th { background: var(--bg); padding: 12px 14px; text-align: left; font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); border-bottom: 1px solid var(--border); }
+    .data-table td { padding: 13px 14px; border-bottom: 1px solid var(--border); font-size: 13.5px; color: var(--text); }
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table tr:hover td { background: var(--bg); }
+    .status-badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+    .status-badge.delivered,
+    .status-badge.paid { background: #d1fae5; color: #065f46; }
+    .status-badge.pending   { background: #fef3c7; color: #92400e; }
+    .status-badge.cancelled { background: #fee2e2; color: #991b1b; }
+
+    .form-group { margin-bottom: 16px; }
+    .form-label { font-size: 13px; font-weight: 600; margin-bottom: 6px; display: block; }
+    .form-control {
+      width: 100%; border: 1.5px solid var(--border); border-radius: 10px;
+      padding: 10px 14px; font-size: 14px; background: var(--bg);
+      transition: border-color var(--transition); color: var(--text);
+    }
+    .form-control:focus { border-color: var(--green-500); background: var(--white); }
+    textarea.form-control { resize: vertical; }
+    .form-submit {
+      background: var(--green-600); color: #fff; border-radius: 10px;
+      padding: 11px 28px; font-size: 14px; font-weight: 700; cursor: pointer;
+      transition: all var(--transition);
+    }
+    .form-submit:hover { background: var(--green-500); transform: translateY(-1px); }
+
+    .chart-wrap { background: var(--card); border-radius: 16px; padding: 20px; box-shadow: var(--shadow-sm); }
+    .chart-title { font-size: 14px; font-weight: 700; margin-bottom: 16px; }
+    .bar-chart { display: flex; gap: 6px; align-items: flex-end; height: 120px; }
+    .bar { flex: 1; border-radius: 6px 6px 0 0; min-width: 16px; cursor: pointer; transition: opacity var(--transition); }
+    .bar:hover { opacity: .75; }
+    .bar-labels { display: flex; gap: 6px; margin-top: 7px; }
+    .bar-label { flex: 1; text-align: center; font-size: 10px; color: var(--muted); }
+
+    .notif-item {
+      display: flex; align-items: flex-start; gap: 12px;
+      border-radius: 14px; padding: 14px; cursor: pointer;
+      border: 1.5px solid var(--border); background: var(--white);
+      transition: all var(--transition);
+    }
+    .notif-item:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+    .notif-item.unread { background: var(--green-50); border-color: var(--green-400); }
+    .notif-dot-ic { width: 8px; height: 8px; border-radius: 50%; background: var(--green-500); margin-top: 5px; flex-shrink: 0; }
+
+    .placeholder-pg { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 55vh; text-align: center; gap: 12px; }
+    .placeholder-ic { font-size: 64px; }
+    .placeholder-title { font-size: 26px; font-weight: 800; font-family: 'Playfair Display', serif; }
+    .placeholder-sub { color: var(--muted); font-size: 15px; }
+
+    /* ===== REALTIME NOTIF PANEL ===== */
+    .rt-notif-panel {
+      position: fixed; top: 80px; right: 24px; z-index: 400;
+      width: 320px; background: var(--card);
+      border: 1px solid var(--border); border-radius: 18px;
+      box-shadow: var(--shadow-lg);
+      display: none; flex-direction: column;
+      overflow: hidden;
+    }
+    .rt-notif-panel.open { display: flex; animation: slideDown .25s ease; }
+    @keyframes slideDown { from { opacity:0;transform:translateY(-10px); } to { opacity:1;transform:translateY(0); } }
+    .rt-notif-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 16px; border-bottom: 1px solid var(--border);
+    }
+    .rt-notif-header h3 { font-size: 14px; font-weight: 800; }
+    .rt-notif-mark { font-size: 11px; color: var(--green-600); font-weight: 700; cursor: pointer; }
+    .rt-notif-list { max-height: 360px; overflow-y: auto; }
+    .rt-notif-item {
+      display: flex; gap: 10px; padding: 12px 16px;
+      border-bottom: 1px solid var(--border); cursor: pointer;
+      transition: background var(--transition);
+    }
+    .rt-notif-item:last-child { border-bottom: none; }
+    .rt-notif-item:hover { background: var(--bg); }
+    .rt-notif-item.unread { background: var(--green-50); }
+    .rt-notif-ic { font-size: 22px; flex-shrink: 0; }
+    .rt-notif-txt { font-size: 12.5px; font-weight: 600; line-height: 1.4; }
+    .rt-notif-time { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+    /* ===== BILL PAGE ===== */
+    .bill-summary-row {
+      display: flex; gap: 14px; margin-bottom: 24px; flex-wrap: wrap;
+    }
+    .bill-sum-card {
+      flex: 1; min-width: 130px; background: var(--card); border-radius: 14px;
+      padding: 16px; box-shadow: var(--shadow-sm); text-align: center;
+    }
+    .bill-sum-val { font-size: 22px; font-weight: 900; margin-bottom: 4px; }
+    .bill-sum-lbl { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .5px; }
+
+    /* ===== MODAL ===== */
+    .overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,.55);
+      z-index: 500; display: none; align-items: center; justify-content: center;
+      backdrop-filter: blur(4px);
+    }
+    .overlay.open { display: flex; animation: fadeIn .2s ease; }
+    .modal {
+      background: var(--white); border-radius: 20px; padding: 28px;
+      width: 92%; max-width: 420px; box-shadow: var(--shadow-lg);
+      animation: slideUp .3s cubic-bezier(.4,0,.2,1); color: var(--text);
+    }
+    .modal-title { font-size: 20px; font-weight: 800; margin-bottom: 6px; font-family: 'Playfair Display', serif; }
+    .modal-sub { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+    .modal-input {
+      width: 100%; border: 1.5px solid var(--border); border-radius: 10px;
+      padding: 11px 14px; font-size: 14px; margin-bottom: 12px;
+      transition: border-color var(--transition); display: block;
+      background: var(--bg); color: var(--text);
+    }
+    .modal-input:focus { border-color: var(--green-500); }
+    .modal-footer { display: flex; gap: 10px; margin-top: 6px; }
+    .modal-cancel {
+      flex: 1; padding: 11px; border-radius: 10px;
+      background: var(--bg); font-size: 14px; font-weight: 700; cursor: pointer;
+      border: 1.5px solid var(--border); color: var(--text);
+    }
+    .modal-ok {
+      flex: 1; padding: 11px; border-radius: 10px;
+      background: var(--green-600); color: #fff; border: none;
+      font-size: 14px; font-weight: 700; cursor: pointer;
+    }
+    .modal-ok:hover { background: var(--green-500); }
+
+    /* Dish Detail Modal */
+    .dish-modal-img { width: 100%; height: 200px; object-fit: cover; border-radius: 14px; margin-bottom: 16px; }
+    .dish-modal-price { font-size: 26px; font-weight: 900; color: var(--green-700); margin-bottom: 6px; }
+    .dish-modal-desc { font-size: 13px; color: var(--muted); line-height: 1.6; margin-bottom: 16px; }
+
+    /* ===== TOAST ===== */
+    .toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 600; display: flex; flex-direction: column; gap: 8px; max-width: 320px; }
+    .toast {
+      background: var(--text); color: var(--white); border-radius: 12px;
+      padding: 12px 18px; font-size: 13.5px; font-weight: 600;
+      box-shadow: var(--shadow-lg); animation: slideIn .3s ease;
+      display: flex; align-items: center; gap: 8px; min-width: 220px;
+      transition: opacity .3s ease, transform .3s ease;
+      border-left: 4px solid var(--muted);
+    }
+    body.dark .toast { background: #2a2d3a; color: var(--text); }
+    .toast.success { background: var(--green-700); border-color: var(--green-400); color: #fff; }
+    .toast.error   { background: var(--red); border-color: #fca5a5; color: #fff; }
+    .toast.info    { background: var(--blue); border-color: #93c5fd; color: #fff; }
+    .toast.order   { background: var(--orange); border-color: #fdba74; color: #fff; }
+
+    /* Mobile FAB */
+    .cart-fab {
+      display: none; position: fixed; bottom: 26px; right: 26px;
+      width: 56px; height: 56px; border-radius: 50%;
+      background: var(--green-600); color: #fff;
+      align-items: center; justify-content: center;
+      font-size: 24px; cursor: pointer; z-index: 140;
+      box-shadow: 0 6px 20px rgba(46,122,73,.45);
+      transition: transform var(--transition);
+    }
+    .cart-fab-badge {
+      position: absolute; top: 6px; right: 6px;
+      width: 20px; height: 20px; border-radius: 50%;
+      background: var(--red); color: #fff; font-size: 11px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      border: 2px solid var(--green-600);
+    }
+
+    .mob-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,.4); z-index: 99;
+    }
+    .mob-overlay.show { display: block; animation: fadeIn .2s ease; }
+
+    /* ===== ANIMATIONS ===== */
+    @keyframes fadeUp  { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes fadeIn  { from { opacity:0; } to { opacity:1; } }
+    @keyframes slideUp { from { opacity:0; transform:translateY(24px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes slideIn { from { opacity:0; transform:translateX(14px); } to { opacity:1; transform:translateX(0); } }
+    @keyframes pulse   { 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.2); } }
+    @keyframes bounce  { 0%,100%{ transform:scale(1); } 40%{ transform:scale(1.25); } }
+
+    /* ===== RESPONSIVE ===== */
+    @media(max-width:1200px) { :root { --right-w: 290px; } }
+    @media(max-width:1024px) {
+      .right-panel { position:fixed; right:0; top:0; height:100%; transform:translateX(100%); box-shadow:var(--shadow-lg); }
+      .right-panel.open { transform:translateX(0); }
+      .cart-fab { display:flex !important; }
+    }
+    @media(max-width:768px) {
+      .sidebar { position:fixed; left:0; top:0; height:100%; transform:translateX(-100%); }
+      .sidebar.mob-open { transform:translateX(0); }
+      .hamburger { display:flex !important; }
+      .sidebar-toggle { display:none; }
+      .content-scroll { padding:16px; }
+      .location-wrap { display:none; }
+      .rt-notif-panel { right: 8px; width: calc(100vw - 16px); }
+    }
+    @media(max-width:520px) {
+      .dishes-grid { grid-template-columns: 1fr 1fr; }
+      .stats-grid  { grid-template-columns: 1fr 1fr; }
+    }
+    @media(max-width:640px) {
+      .hero-img { width: 110px; height: 110px; right: 10px; }
+      .hero-content { max-width: 65%; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ========= SIDEBAR ========= -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon">🍽️</div>
+    <div class="brand-text">FoodDesk<span>.</span></div>
+  </div>
+  <button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()" title="Toggle sidebar">›</button>
+
+  <div class="sidebar-section-label">Main Menu</div>
+  <ul>
+    <li class="nav-item active open" id="nav-dashboard" onclick="navClick('dashboard','nav-dashboard',this)">
+      <div class="nav-link">
+        <span class="nav-icon">📊</span>
+        <span class="nav-label">Dashboard</span>
+        <span class="nav-arrow">›</span>
+      </div>
+      <div class="sub-menu open">
+        <div class="sub-item active" id="sub-light" onclick="subNav(event,'dashboard','sub-light');setTheme('light')">Dashboard Light</div>
+        <div class="sub-item" id="sub-dark" onclick="subNav(event,'dashboard','sub-dark');setTheme('dark')">Dashboard Dark</div>
+        <div class="sub-item" onclick="subNav(event,'orders')">Food Order</div>
+        <div class="sub-item" onclick="subNav(event,'favorites')">Favorite Menu</div>
+        <div class="sub-item" onclick="subNav(event,'messages')">Message</div>
+        <div class="sub-item" onclick="subNav(event,'history')">Order History</div>
+        <div class="sub-item" onclick="subNav(event,'notifications')">Notification</div>
+        <div class="sub-item" onclick="subNav(event,'bill')">Bill</div>
+        <div class="sub-item" onclick="subNav(event,'settings')">Setting</div>
+      </div>
+    </li>
+    <li class="nav-item" id="nav-restaurants" onclick="navClick('restaurants','nav-restaurants',this)">
+      <div class="nav-link">
+        <span class="nav-icon">🏪</span>
+        <span class="nav-label">Restaurant</span>
+        <span class="nav-arrow">›</span>
+      </div>
+    </li>
+    <li class="nav-item" id="nav-drivers" onclick="navClick('drivers','nav-drivers',this)">
+      <div class="nav-link">
+        <span class="nav-icon">🛵</span>
+        <span class="nav-label">Drivers</span>
+        <span class="nav-arrow">›</span>
+      </div>
+    </li>
+  </ul>
+
+  <div class="sidebar-section-label">Other</div>
+  <ul>
+    <li class="nav-item" id="nav-apps"      onclick="navClick('apps','nav-apps',this)"><div class="nav-link"><span class="nav-icon">📱</span><span class="nav-label">Apps</span><span class="nav-arrow">›</span></div></li>
+    <li class="nav-item" id="nav-charts"    onclick="navClick('charts','nav-charts',this)"><div class="nav-link"><span class="nav-icon">📈</span><span class="nav-label">Charts</span><span class="nav-arrow">›</span></div></li>
+    <li class="nav-item" id="nav-table"     onclick="navClick('table','nav-table',this)"><div class="nav-link"><span class="nav-icon">🗂️</span><span class="nav-label">Table</span><span class="nav-arrow">›</span></div></li>
+    <li class="nav-item" id="nav-forms"     onclick="navClick('forms','nav-forms',this)"><div class="nav-link"><span class="nav-icon">📝</span><span class="nav-label">Forms</span><span class="nav-arrow">›</span></div></li>
+  </ul>
+
+  <div class="sidebar-footer">
+    <div class="upgrade-card">
+      <div class="upgrade-dots"></div>
+      <h4>Upgrade to Get Free Voucher</h4>
+      <p>Subscribe to unlock premium features and exclusive discounts.</p>
+      <button class="upgrade-btn" onclick="toast('Redirecting to upgrade...','success')">Upgrade</button>
+    </div>
+    <div class="sidebar-credits">Food Desk – Online Food Delivery<br>© 2025 All Rights Reserved</div>
+  </div>
+</aside>
+
+<div class="mob-overlay" id="mobOverlay" onclick="closeMobSidebar()"></div>
+
+<!-- ========= MAIN BODY ========= -->
+<div class="app-body">
+  <div class="main-area">
+    <!-- HEADER -->
+    <header class="header">
+      <button class="hamburger" onclick="openMobSidebar()">☰</button>
+      <div class="location-wrap">
+        🌍
+        <select id="locSel" onchange="toast('Location: ' + this.value)">
+          <option>United States</option><option>Philippines</option>
+          <option>United Kingdom</option><option>Canada</option><option>Japan</option>
+        </select>
+        ▾
+      </div>
+      <div class="search-bar">
+        <span>🔍</span>
+        <input type="search" id="searchInput" placeholder="Search food, restaurants..." oninput="handleSearch(this.value)" />
+      </div>
+      <div class="header-right">
+        <button class="dark-toggle" id="darkToggle" onclick="toggleDark()" title="Toggle dark mode">🌙</button>
+        <button class="notif-btn" onclick="toggleNotifPanel()" title="Notifications" id="notifBtn">
+          🔔
+          <span class="notif-count-badge" id="notifBadge">3</span>
+        </button>
+        <div class="user-profile" onclick="toast('Profile settings')">
+          <img class="user-avatar" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=80&h=80&fit=crop&crop=face" alt="Joshua" />
+          <span class="user-name">Joshua</span>
+          <span class="user-chevron">▾</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- PAGES -->
+    <div class="content-scroll">
+
+      <!-- DASHBOARD -->
+      <div class="page active" id="page-dashboard">
+        <div class="hero-banner">
+          <div class="hero-content">
+            <div class="hero-badge">🔥 Special Promo</div>
+            <div class="hero-title">EVERYDAY IS<br><span class="hl">Wing Day!</span></div>
+            <div class="hero-sub">Sauced up goodness! Best chicken wings in town.</div>
+            <div class="hero-btns">
+              <span class="hero-price">$6.99</span>
+              <button class="hero-order-btn" onclick="quickAddWings()">Order Now</button>
+            </div>
+          </div>
+          <img class="hero-img" src="https://images.unsplash.com/photo-1527477396000-e27163b481c2?w=400&h=400&fit=crop" alt="Wings" loading="lazy" />
+        </div>
+
+        <div class="stats-grid" id="statsGrid"></div>
+
+        <div>
+          <div class="sec-header"><h2 class="sec-title">Category</h2><span class="view-all" onclick="toast('All categories')">View all ›</span></div>
+          <div class="cats-row" id="catsRow"></div>
+        </div>
+
+        <div>
+          <div class="sec-header"><h2 class="sec-title">Popular Dishes</h2><span class="view-all" onclick="navClick('orders','nav-orders')">View all ›</span></div>
+          <div class="dishes-grid" id="popularDishes"></div>
+        </div>
+
+        <div>
+          <div class="sec-header"><h2 class="sec-title">Recent Orders</h2><span class="view-all" onclick="navClick('history','nav-history')">View all ›</span></div>
+          <div class="orders-row" id="recentOrders"></div>
+        </div>
+      </div>
+
+      <!-- RESTAURANTS -->
+      <div class="page" id="page-restaurants">
+        <h2 class="sec-title" style="margin-bottom:20px">Restaurants</h2>
+        <div class="restaurants-grid" id="restsGrid"></div>
+      </div>
+
+      <!-- RESTAURANT MENU (dynamic) -->
+      <div class="page" id="page-rest-menu">
+        <div class="rest-menu-header" id="restMenuHeader"></div>
+        <div>
+          <div class="sec-header">
+            <h2 class="sec-title" id="restMenuTitle">Menu</h2>
+          </div>
+          <div class="dishes-grid" id="restMenuDishes"></div>
+        </div>
+      </div>
+
+      <!-- DRIVERS -->
+      <div class="page" id="page-drivers">
+        <h2 class="sec-title" style="margin-bottom:20px">Drivers</h2>
+        <div class="drivers-grid" id="driversGrid"></div>
+      </div>
+
+      <!-- ORDERS (Food Order) -->
+      <div class="page" id="page-orders">
+        <div class="sec-header"><h2 class="sec-title">Food Order</h2>
+          <div style="display:flex;gap:8px;">
+            <select class="form-control" style="padding:6px 12px;font-size:12px;width:auto;" onchange="filterOrdersPage(this.value)">
+              <option value="">All Categories</option>
+            </select>
+          </div>
+        </div>
+        <div class="dishes-grid" id="orderDishes"></div>
+      </div>
+
+      <!-- FAVORITES -->
+      <div class="page" id="page-favorites">
+        <h2 class="sec-title" style="margin-bottom:20px">Favorite Menu</h2>
+        <div class="dishes-grid" id="favDishes"></div>
+      </div>
+
+      <!-- MESSAGES -->
+      <div class="page" id="page-messages">
+        <div class="placeholder-pg">
+          <div class="placeholder-ic">💬</div>
+          <div class="placeholder-title">Messages</div>
+          <div class="placeholder-sub">You have 3 unread messages from restaurants.</div>
+          <button class="form-submit" onclick="toast('Opening messages...','info')">Open Inbox</button>
+        </div>
+      </div>
+
+      <!-- ORDER HISTORY -->
+      <div class="page" id="page-history">
+        <h2 class="sec-title" style="margin-bottom:20px">Order History</h2>
+        <div style="background:var(--card);border-radius:16px;overflow:auto;box-shadow:var(--shadow-sm)">
+          <table class="data-table" id="historyTbl"></table>
+        </div>
+      </div>
+
+      <!-- NOTIFICATIONS -->
+      <div class="page" id="page-notifications">
+        <div class="sec-header">
+          <h2 class="sec-title">Notifications</h2>
+          <button class="view-all" onclick="markAllRead()">Mark all read</button>
+        </div>
+        <div id="notifList" style="display:flex;flex-direction:column;gap:10px"></div>
+      </div>
+
+      <!-- BILL -->
+      <div class="page" id="page-bill">
+        <div class="sec-header">
+          <h2 class="sec-title">Bill & Payments</h2>
+          <span id="billTotalBadge" style="font-size:13px;font-weight:800;color:var(--green-700)"></span>
+        </div>
+        <div class="bill-summary-row" id="billSummary"></div>
+        <div style="background:var(--card);border-radius:16px;overflow:auto;box-shadow:var(--shadow-sm)">
+          <table class="data-table" id="billTbl"></table>
+        </div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div class="page" id="page-settings">
+        <h2 class="sec-title" style="margin-bottom:20px">Settings</h2>
+        <div style="background:var(--card);border-radius:16px;padding:24px;max-width:520px;box-shadow:var(--shadow-sm)">
+          <div class="form-group"><label class="form-label">Full Name</label><input class="form-control" type="text" value="Joshua Anderson" /></div>
+          <div class="form-group"><label class="form-label">Email</label><input class="form-control" type="email" value="joshua@fooddesk.com" /></div>
+          <div class="form-group"><label class="form-label">Phone</label><input class="form-control" type="tel" value="+1 234 567 890" /></div>
+          <div class="form-group"><label class="form-label">Language</label><select class="form-control"><option>English</option><option>Spanish</option><option>Filipino</option></select></div>
+          <div class="form-group"><label class="form-label">Theme</label>
+            <select class="form-control" onchange="setTheme(this.value.toLowerCase())">
+              <option>Light</option><option>Dark</option>
+            </select>
+          </div>
+          <button class="form-submit" onclick="toast('Settings saved!','success')">Save Changes</button>
+        </div>
+      </div>
+
+      <!-- APPS -->
+      <div class="page" id="page-apps">
+        <h2 class="sec-title" style="margin-bottom:20px">Apps</h2>
+        <div class="restaurants-grid" id="appsGrid"></div>
+      </div>
+
+      <!-- CHARTS -->
+      <div class="page" id="page-charts">
+        <h2 class="sec-title" style="margin-bottom:20px">Charts & Analytics</h2>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px">
+          <div class="chart-wrap">
+            <div class="chart-title">Weekly Orders</div>
+            <div class="bar-chart" id="wkChart"></div>
+            <div class="bar-labels" id="wkLabels"></div>
+          </div>
+          <div class="chart-wrap">
+            <div class="chart-title">Monthly Revenue ($)</div>
+            <div class="bar-chart" id="moChart"></div>
+            <div class="bar-labels" id="moLabels"></div>
+          </div>
+          <div class="chart-wrap">
+            <div class="chart-title">Top Categories</div>
+            <div id="catChartBars" style="display:flex;flex-direction:column;gap:10px;margin-top:8px"></div>
+          </div>
+          <div class="chart-wrap" style="text-align:center;padding:24px 20px">
+            <div class="chart-title">Customer Satisfaction</div>
+            <div id="chartRatingVal" style="font-size:58px;font-weight:900;color:var(--green-600)">4.8</div>
+            <div style="font-size:20px;color:#f59e0b;letter-spacing:5px;margin-bottom:8px">★★★★★</div>
+            <div id="chartReviewCount" style="color:var(--muted);font-size:13px">Based on 1,847 reviews</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TABLE -->
+      <div class="page" id="page-table">
+        <h2 class="sec-title" style="margin-bottom:20px">Data Table</h2>
+        <div style="background:var(--card);border-radius:16px;overflow:auto;box-shadow:var(--shadow-sm)">
+          <table class="data-table" id="mainTbl"></table>
+        </div>
+      </div>
+
+      <!-- FORMS -->
+      <div class="page" id="page-forms">
+        <h2 class="sec-title" style="margin-bottom:20px">Add New Dish</h2>
+        <div style="background:var(--card);border-radius:16px;padding:24px;max-width:520px;box-shadow:var(--shadow-sm)">
+          <div class="form-group"><label class="form-label">Dish Name</label><input class="form-control" type="text" id="newDishName" placeholder="Enter dish name" /></div>
+          <div class="form-group"><label class="form-label">Category</label>
+            <select class="form-control" id="newDishCat">
+              <option>Burger</option><option>Pizza</option><option>Chinese</option><option>Bakery</option>
+              <option>Beverage</option><option>Sushi</option><option>Salad</option><option>Dessert</option>
+              <option>Chicken</option><option>Seafood</option>
+            </select>
+          </div>
+          <div class="form-group"><label class="form-label">Price ($)</label><input class="form-control" type="number" id="newDishPrice" placeholder="0.00" step="0.01" /></div>
+          <div class="form-group"><label class="form-label">Restaurant</label>
+            <select class="form-control" id="newDishRest">
+              <option>Jack Food</option><option>Burger Palace</option><option>Ramen House</option><option>Pizza Roma</option>
+              <option>Sushi World</option><option>Dragon Palace</option><option>The Bakehouse</option>
+            </select>
+          </div>
+          <button class="form-submit" onclick="toast('Dish added!','success')">Add Dish</button>
+        </div>
+      </div>
+
+    </div><!-- /content-scroll -->
+  </div><!-- /main-area -->
+
+  <!-- ========= RIGHT PANEL (CART) ========= -->
+  <aside class="right-panel" id="rightPanel">
+    <div class="right-inner">
+
+      <!-- Balance -->
+      <div>
+        <div class="rp-title">Your Balance</div>
+        <div class="balance-card">
+          <div class="bal-label">Balance</div>
+          <div class="bal-amount" id="balAmt">$12,000.00</div>
+          <div class="bal-actions">
+            <button class="bal-btn" onclick="openModal('topUpModal')">💳 Top Up</button>
+            <button class="bal-btn" onclick="openModal('transferModal')">✈️ Transfer</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Address -->
+      <div>
+        <div class="rp-title">Your Address</div>
+        <div class="addr-card">
+          <div class="addr-icon-wrap">📍</div>
+          <div>
+            <div class="addr-street" id="addrStreet">Elm Street, 23</div>
+            <div class="addr-city" id="addrCity">New York</div>
+          </div>
+          <button class="change-btn" onclick="openModal('addressModal')">Change</button>
+        </div>
+        <div class="addr-note-txt" id="addrNote">Leave at door – ring bell twice.</div>
+        <div class="addr-action-btns">
+          <button class="addr-action-btn" onclick="openModal('detailsModal')">＋ Details</button>
+          <button class="addr-action-btn" onclick="openModal('noteModal')">📝 Note</button>
+        </div>
+      </div>
+
+      <!-- Cart -->
+      <div>
+        <div class="cart-header">
+          <span class="cart-hd-title">🛒 Order Menu</span>
+          <span class="cart-hd-count" id="cartCount">0 Items</span>
+        </div>
+        <div id="cartEmpty" class="cart-empty">
+          <div class="cart-empty-ic">🍽️</div>
+          <div>Your cart is empty</div>
+          <div style="font-size:11px;margin-top:4px;color:var(--muted)">Add some delicious dishes!</div>
+        </div>
+        <div class="cart-items-list" id="cartItemsList"></div>
+        <div class="cart-summary" id="cartSummary" style="display:none">
+          <div class="cart-sum-row"><span>Subtotal</span><span id="cartSub">$0.00</span></div>
+          <div class="cart-sum-row"><span>Service Fee</span><span>+$1.00</span></div>
+          <div class="cart-sum-row"><span>Delivery</span><span>+$2.00</span></div>
+          <div class="cart-sum-row total"><span>Total</span><span id="cartTotal">$0.00</span></div>
+          <button class="checkout-btn" onclick="doCheckout()">Checkout →</button>
+        </div>
+      </div>
+
+      <!-- Voucher -->
+      <div class="voucher-banner">
+        <div class="voucher-info">
+          <h4>Get Discount Up To 20%</h4>
+          <p>Use code: <strong>FOODDESK20</strong> on your next order.</p>
+        </div>
+        <img class="voucher-img" src="https://images.unsplash.com/photo-1565299507177-b0ac66763828?w=120&h=120&fit=crop" alt="voucher" loading="lazy" />
+      </div>
+
+    </div>
+  </aside>
+</div>
+
+<!-- Mobile cart FAB -->
+<button class="cart-fab" id="cartFab" onclick="toggleRightPanel()">
+  🛒
+  <span class="cart-fab-badge" id="cartFabBadge" style="display:none">0</span>
+</button>
+
+<!-- ========= REALTIME NOTIFICATION PANEL ========= -->
+<div class="rt-notif-panel" id="rtNotifPanel">
+  <div class="rt-notif-header">
+    <h3>🔔 Notifications</h3>
+    <span class="rt-notif-mark" onclick="markAllRead()">Mark all read</span>
+  </div>
+  <div class="rt-notif-list" id="rtNotifList"></div>
+</div>
+
+<!-- ========= MODALS ========= -->
+<div class="overlay" id="topUpModal">
+  <div class="modal">
+    <div class="modal-title">💳 Top Up Balance</div>
+    <div class="modal-sub">Add funds to your wallet instantly</div>
+    <input class="modal-input" type="number" id="topUpAmt" placeholder="Amount in USD" min="1" />
+    <div class="modal-footer">
+      <button class="modal-cancel" onclick="closeModal('topUpModal')">Cancel</button>
+      <button class="modal-ok" onclick="doTopUp()">Top Up</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="transferModal">
+  <div class="modal">
+    <div class="modal-title">✈️ Transfer Balance</div>
+    <div class="modal-sub">Send money to another account</div>
+    <input class="modal-input" type="text" id="transferTo" placeholder="Recipient name or ID" />
+    <input class="modal-input" type="number" id="transferAmt" placeholder="Amount in USD" min="1" />
+    <div class="modal-footer">
+      <button class="modal-cancel" onclick="closeModal('transferModal')">Cancel</button>
+      <button class="modal-ok" onclick="doTransfer()">Transfer</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="addressModal">
+  <div class="modal">
+    <div class="modal-title">📍 Change Address</div>
+    <div class="modal-sub">Update your delivery address</div>
+    <input class="modal-input" type="text" id="newStreet" placeholder="Street address" />
+    <input class="modal-input" type="text" id="newCity" placeholder="City" />
+    <div class="modal-footer">
+      <button class="modal-cancel" onclick="closeModal('addressModal')">Cancel</button>
+      <button class="modal-ok" onclick="doAddress()">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="detailsModal">
+  <div class="modal">
+    <div class="modal-title">📋 Add Details</div>
+    <div class="modal-sub">Add apartment, floor or unit details</div>
+    <input class="modal-input" type="text" placeholder="Apartment / Floor / Unit" />
+    <input class="modal-input" type="text" placeholder="Building name (optional)" />
+    <div class="modal-footer">
+      <button class="modal-cancel" onclick="closeModal('detailsModal')">Cancel</button>
+      <button class="modal-ok" onclick="closeModal('detailsModal');toast('Details saved!','success')">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="noteModal">
+  <div class="modal">
+    <div class="modal-title">📝 Add Note</div>
+    <div class="modal-sub">Special delivery instructions</div>
+    <textarea class="modal-input" rows="4" id="noteInput" placeholder="Leave at door, ring bell twice..."></textarea>
+    <div class="modal-footer">
+      <button class="modal-cancel" onclick="closeModal('noteModal')">Cancel</button>
+      <button class="modal-ok" onclick="doNote()">Save Note</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="checkoutModal">
+  <div class="modal" style="text-align:center">
+    <div style="font-size:60px;margin-bottom:12px">✅</div>
+    <div class="modal-title">Order Placed!</div>
+    <div class="modal-sub" style="margin-bottom:10px">Your order is confirmed.<br>Estimated delivery: <strong>21–35 minutes</strong></div>
+    <div id="checkoutSummary" style="background:var(--bg);border-radius:12px;padding:12px;margin-bottom:16px;font-size:13px;text-align:left"></div>
+    <button class="modal-ok" style="width:100%;padding:13px;border-radius:12px" onclick="closeModal('checkoutModal')">Track Order</button>
+  </div>
+</div>
+
+<div class="overlay" id="dishModal">
+  <div class="modal">
+    <img class="dish-modal-img" id="dishModalImg" src="" alt="" />
+    <div class="modal-title" id="dishModalName"></div>
+    <div class="dish-modal-price" id="dishModalPrice"></div>
+    <div class="dish-modal-desc" id="dishModalDesc"></div>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+      <div style="display:flex;align-items:center;gap:8px">
+        <button class="qty-btn" onclick="modalQtyChange(-1)" style="width:32px;height:32px">−</button>
+        <span id="modalQtyVal" style="font-size:16px;font-weight:800;min-width:28px;text-align:center">1</span>
+        <button class="qty-btn" onclick="modalQtyChange(1)" style="width:32px;height:32px">+</button>
+      </div>
+      <span style="font-size:14px;color:var(--muted)">×</span>
+      <span id="modalItemTotal" style="font-size:16px;font-weight:800;color:var(--green-700)">$0.00</span>
+    </div>
+    <div class="modal-footer">
+      <button class="modal-cancel" onclick="closeModal('dishModal')">Cancel</button>
+      <button class="modal-ok" onclick="addFromModal()">Add to Cart 🛒</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// =========================================================
+// COMPREHENSIVE FOOD DATABASE
+// =========================================================
+const D = {
+  balance: 12000,
+  addr: { street:'Elm Street, 23', city:'New York', note:'Leave at door – ring bell twice.' },
+  totalOrders: 248,
+  totalRevenue: 3248.50,
+  totalCustomers: 1847,
+  avgRating: 4.8,
+
+  cats: [
+    {name:'Bakery',  icon:'🥐', cnt:24},
+    {name:'Burger',  icon:'🍔', cnt:32},
+    {name:'Beverage',icon:'🥤', cnt:18},
+    {name:'Chinese', icon:'🥢', cnt:45},
+    {name:'Pizza',   icon:'🍕', cnt:28},
+    {name:'Sushi',   icon:'🍱', cnt:20},
+    {name:'Salad',   icon:'🥗', cnt:15},
+    {name:'Dessert', icon:'🍰', cnt:22},
+    {name:'Chicken', icon:'🍗', cnt:35},
+    {name:'Seafood', icon:'🦐', cnt:12},
+  ],
+
+  dishes: [
+    // BURGERS
+    {id:1, name:'Smash Burger',       price:5.59, img:'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400&h=300&fit=crop', cat:'Burger',  badge:'5% Off',   bc:'discount',  rat:3,   fav:false, pop:true,  rest:2, desc:'Classic smash-style patty with crispy edges, pickles, and special sauce.'},
+    {id:2, name:'Beef Burger',        price:5.59, img:'https://images.unsplash.com/photo-1550317138-10000687a72b?w=400&h=300&fit=crop', cat:'Burger',  badge:'Exclusive', bc:'exclusive', rat:3.5, fav:false, pop:true,  rest:2, desc:'100% Angus beef patty with cheddar, lettuce, tomato, and house aioli.'},
+    {id:3, name:'Cheese Burger',      price:5.59, img:'https://images.unsplash.com/photo-1586190848861-99aa4a171e90?w=400&h=300&fit=crop', cat:'Burger',  badge:'15% Off',  bc:'discount',  rat:4,   fav:false, pop:true,  rest:2, desc:'Double cheddar with jalapeños, caramelized onions and smoky BBQ sauce.'},
+    {id:4, name:'Double Stack',       price:7.99, img:'https://images.unsplash.com/photo-1565299507177-b0ac66763828?w=400&h=300&fit=crop', cat:'Burger',  badge:null,        bc:'',          rat:4.5, fav:true,  pop:true,  rest:1, desc:'Two flame-grilled patties stacked high with all the classic fixings.'},
+    // PIZZA
+    {id:5, name:'Pepperoni Pizza',    price:8.99, img:'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400&h=300&fit=crop', cat:'Pizza',   badge:null,        bc:'',          rat:4.5, fav:false, pop:true,  rest:4, desc:'Loaded with premium pepperoni, mozzarella and San Marzano tomato sauce.'},
+    {id:6, name:'Margherita Pizza',   price:7.99, img:'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=400&h=300&fit=crop', cat:'Pizza',   badge:'10% Off',  bc:'discount',  rat:4.2, fav:false, pop:true,  rest:4, desc:'Classic Neapolitan-style with fresh mozzarella, basil, and olive oil.'},
+    {id:7, name:'BBQ Chicken Pizza',  price:9.49, img:'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=400&h=300&fit=crop', cat:'Pizza',   badge:'New',       bc:'new',       rat:4.6, fav:false, pop:true,  rest:4, desc:'Smoky BBQ base with pulled chicken, red onion, and cilantro.'},
+    {id:8, name:'Four Cheese Pizza',  price:10.99,img:'https://images.unsplash.com/photo-1571407970349-bc81e7e96d47?w=400&h=300&fit=crop', cat:'Pizza',   badge:null,        bc:'',          rat:4.7, fav:false, pop:false, rest:4, desc:'Mozzarella, gorgonzola, parmesan, and provolone on a crispy base.'},
+    // CHICKEN
+    {id:9,  name:'BBQ Wings',         price:6.99, img:'https://images.unsplash.com/photo-1527477396000-e27163b481c2?w=400&h=300&fit=crop', cat:'Chicken', badge:'Hot 🔥',    bc:'hot',       rat:4.8, fav:true,  pop:true,  rest:1, desc:'Finger-lickin\' BBQ wings, slow smoked then tossed in house BBQ sauce.'},
+    {id:10, name:'Crispy Chicken',    price:5.99, img:'https://images.unsplash.com/photo-1588347818036-c3c34a25c2bb?w=400&h=300&fit=crop', cat:'Chicken', badge:null,        bc:'',          rat:4.3, fav:false, pop:true,  rest:1, desc:'Golden-fried chicken breast with coleslaw and pickles on a brioche bun.'},
+    {id:11, name:'Chicken Tenders',   price:6.49, img:'https://images.unsplash.com/photo-1562802378-063ec186a863?w=400&h=300&fit=crop', cat:'Chicken', badge:'Popular',   bc:'exclusive', rat:4.4, fav:false, pop:true,  rest:1, desc:'Juicy chicken strips in crispy panko coating, served with dipping sauce.'},
+    {id:12, name:'Grilled Chicken',   price:7.49, img:'https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?w=400&h=300&fit=crop', cat:'Chicken', badge:null,        bc:'',          rat:4.6, fav:false, pop:false, rest:1, desc:'Herb-marinated grilled chicken breast with roasted vegetables.'},
+    // CHINESE
+    {id:13, name:'Japan Ramen',       price:5.59, img:'https://images.unsplash.com/photo-1569050467447-ce54b3bbc37d?w=400&h=300&fit=crop', cat:'Chinese', badge:null,        bc:'',          rat:4.97,fav:true,  pop:true,  rest:3, desc:'Rich tonkotsu broth with soft-boiled egg, chashu pork, and nori.'},
+    {id:14, name:'Fried Rice',        price:5.59, img:'https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=400&h=300&fit=crop', cat:'Chinese', badge:null,        bc:'',          rat:4.97,fav:false, pop:true,  rest:3, desc:'Wok-fried jasmine rice with vegetables, egg, soy sauce, and spring onion.'},
+    {id:15, name:'Dim Sum Basket',    price:6.99, img:'https://images.unsplash.com/photo-1563245372-f21724e3856d?w=400&h=300&fit=crop', cat:'Chinese', badge:'New',       bc:'new',       rat:4.5, fav:false, pop:true,  rest:5, desc:'Steamed har gow, siu mai, and char siu bao in a bamboo basket.'},
+    {id:16, name:'Kung Pao Noodles',  price:7.49, img:'https://images.unsplash.com/photo-1617093727343-374698b1b08d?w=400&h=300&fit=crop', cat:'Chinese', badge:null,        bc:'',          rat:4.3, fav:false, pop:false, rest:3, desc:'Hand-pulled noodles with spicy kung pao sauce and roasted peanuts.'},
+    // SUSHI
+    {id:17, name:'Salmon Sushi',      price:8.99, img:'https://images.unsplash.com/photo-1582450871972-ab5ca641643d?w=400&h=300&fit=crop', cat:'Sushi',   badge:null,        bc:'',          rat:4.8, fav:true,  pop:true,  rest:5, desc:'Premium Atlantic salmon nigiri over seasoned sushi rice.'},
+    {id:18, name:'Dragon Roll',       price:10.99,img:'https://images.unsplash.com/photo-1617196034183-421b4040ed20?w=400&h=300&fit=crop', cat:'Sushi',   badge:'Exclusive', bc:'exclusive', rat:4.9, fav:false, pop:true,  rest:5, desc:'Shrimp tempura inside, avocado and tuna on top with eel sauce.'},
+    {id:19, name:'Tuna Maki',         price:7.49, img:'https://images.unsplash.com/photo-1534482421-64566f976cfa?w=400&h=300&fit=crop', cat:'Sushi',   badge:null,        bc:'',          rat:4.5, fav:false, pop:false, rest:5, desc:'Fresh tuna wrapped in seasoned rice and nori seaweed.'},
+    {id:20, name:'Sashimi Platter',   price:13.99,img:'https://images.unsplash.com/photo-1559410545-0bdcd187e0a6?w=400&h=300&fit=crop', cat:'Sushi',   badge:'Premium',   bc:'exclusive', rat:4.9, fav:false, pop:true,  rest:5, desc:'Chef\'s selection of fresh salmon, tuna, yellowtail, and sea bass sashimi.'},
+    // SALAD
+    {id:21, name:'Caesar Salad',      price:4.99, img:'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400&h=300&fit=crop', cat:'Salad',   badge:null,        bc:'',          rat:4.2, fav:false, pop:true,  rest:6, desc:'Romaine lettuce, parmesan, croutons, and house Caesar dressing.'},
+    {id:22, name:'Greek Salad',       price:5.49, img:'https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=400&h=300&fit=crop', cat:'Salad',   badge:null,        bc:'',          rat:4.4, fav:false, pop:true,  rest:6, desc:'Cucumber, tomato, olives, feta, and red onion with oregano vinaigrette.'},
+    {id:23, name:'Quinoa Bowl',       price:6.99, img:'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400&h=300&fit=crop', cat:'Salad',   badge:'New',       bc:'new',       rat:4.6, fav:false, pop:false, rest:6, desc:'Tri-color quinoa with roasted veggies, tahini, and pomegranate seeds.'},
+    {id:24, name:'Avocado Salad',     price:6.49, img:'https://images.unsplash.com/photo-1476718406336-bb5a9690ee2a?w=400&h=300&fit=crop', cat:'Salad',   badge:null,        bc:'',          rat:4.3, fav:false, pop:false, rest:6, desc:'Fresh avocado, cherry tomatoes, corn, and lime cilantro dressing.'},
+    // DESSERT
+    {id:25, name:'Chocolate Cake',    price:4.49, img:'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=400&h=300&fit=crop', cat:'Dessert', badge:null,        bc:'',          rat:4.7, fav:true,  pop:true,  rest:7, desc:'Decadent triple-layer dark chocolate cake with ganache frosting.'},
+    {id:26, name:'Crème Brûlée',      price:5.49, img:'https://images.unsplash.com/photo-1470324161839-ce2bb6fa6bc3?w=400&h=300&fit=crop', cat:'Dessert', badge:'Classic',   bc:'exclusive', rat:4.8, fav:false, pop:true,  rest:7, desc:'Silky vanilla custard with a perfectly caramelized sugar crust.'},
+    {id:27, name:'Strawberry Cheesecake',price:5.99,img:'https://images.unsplash.com/photo-1533134242443-d4fd215305ad?w=400&h=300&fit=crop', cat:'Dessert', badge:null,       bc:'',          rat:4.6, fav:false, pop:true,  rest:7, desc:'Creamy New York-style cheesecake topped with fresh strawberry compote.'},
+    {id:28, name:'Mango Panna Cotta', price:4.99, img:'https://images.unsplash.com/photo-1488477304112-4944851de03d?w=400&h=300&fit=crop', cat:'Dessert', badge:'New',       bc:'new',       rat:4.5, fav:false, pop:false, rest:7, desc:'Italian panna cotta with tropical mango coulis and mint.'},
+    // BAKERY
+    {id:29, name:'Croissant',         price:2.99, img:'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=400&h=300&fit=crop', cat:'Bakery',  badge:null,        bc:'',          rat:4.5, fav:false, pop:true,  rest:7, desc:'Buttery, flaky all-butter croissant baked fresh every morning.'},
+    {id:30, name:'Blueberry Muffin',  price:2.49, img:'https://images.unsplash.com/photo-1607958996333-41aef7caefaa?w=400&h=300&fit=crop', cat:'Bakery',  badge:'Fresh',     bc:'exclusive', rat:4.3, fav:false, pop:true,  rest:7, desc:'Moist bakery-style muffin bursting with fresh blueberries.'},
+    {id:31, name:'Cinnamon Roll',     price:3.49, img:'https://images.unsplash.com/photo-1509365465985-25d11c17e812?w=400&h=300&fit=crop', cat:'Bakery',  badge:null,        bc:'',          rat:4.8, fav:false, pop:true,  rest:7, desc:'Warm, fluffy cinnamon roll drizzled with cream cheese frosting.'},
+    {id:32, name:'Sourdough Bread',   price:4.99, img:'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=400&h=300&fit=crop', cat:'Bakery',  badge:null,        bc:'',          rat:4.4, fav:false, pop:false, rest:7, desc:'Naturally leavened sourdough with crispy crust and open crumb.'},
+    // BEVERAGE
+    {id:33, name:'Cold Brew Coffee',  price:3.99, img:'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=400&h=300&fit=crop', cat:'Beverage',badge:null,        bc:'',          rat:4.6, fav:false, pop:true,  rest:7, desc:'Smooth, low-acid cold brew steeped for 20 hours.'},
+    {id:34, name:'Mango Smoothie',    price:4.49, img:'https://images.unsplash.com/photo-1502741224143-90386d7f8c82?w=400&h=300&fit=crop', cat:'Beverage',badge:'Fresh',     bc:'exclusive', rat:4.7, fav:false, pop:true,  rest:6, desc:'Thick blended Alphonso mango with banana and coconut water.'},
+    {id:35, name:'Matcha Latte',      price:4.29, img:'https://images.unsplash.com/photo-1515823662972-da6a2e4d3002?w=400&h=300&fit=crop', cat:'Beverage',badge:'New',       bc:'new',       rat:4.5, fav:false, pop:true,  rest:7, desc:'Japanese ceremonial grade matcha with oat milk, lightly sweetened.'},
+    {id:36, name:'Fresh OJ',          price:3.49, img:'https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=400&h=300&fit=crop', cat:'Beverage',badge:null,        bc:'',          rat:4.3, fav:false, pop:false, rest:6, desc:'Freshly squeezed Valencia oranges. No pulp or added sugar.'},
+    // SEAFOOD
+    {id:37, name:'Grilled Salmon',    price:12.99,img:'https://images.unsplash.com/photo-1467003909585-2f8a72700288?w=400&h=300&fit=crop', cat:'Seafood', badge:null,        bc:'',          rat:4.7, fav:false, pop:true,  rest:3, desc:'Atlantic salmon fillet grilled with lemon butter and dill.'},
+    {id:38, name:'Prawn Stir Fry',    price:11.49,img:'https://images.unsplash.com/photo-1455619452474-d2be8b1e70cd?w=400&h=300&fit=crop', cat:'Seafood', badge:'Hot 🔥',    bc:'hot',       rat:4.6, fav:false, pop:true,  rest:3, desc:'Jumbo tiger prawns wok-tossed with ginger, garlic, and black pepper.'},
+    {id:39, name:'Lobster Bisque',    price:9.99, img:'https://images.unsplash.com/photo-1476124369491-e7addf5db371?w=400&h=300&fit=crop', cat:'Seafood', badge:'Premium',   bc:'exclusive', rat:4.8, fav:false, pop:true,  rest:3, desc:'Velvety bisque made with whole lobster, tarragon, and brandy cream.'},
+    {id:40, name:'Fish & Chips',      price:8.99, img:'https://images.unsplash.com/photo-1519984388953-d2406bc725e1?w=400&h=300&fit=crop', cat:'Seafood', badge:null,        bc:'',          rat:4.4, fav:false, pop:false, rest:1, desc:'Beer-battered cod with thick-cut chips and mushy peas.'},
+  ],
+
+  orders: [
+    {id:1, name:'Pepperoni Pizza',  price:8.99, img:'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400&h=300&fit=crop', rest:'Pizza Roma',   km:4.97, min:22, rat:4.5,  fav:false, status:'delivered', date:'Mar 15, 2026'},
+    {id:2, name:'Japan Ramen',      price:5.59, img:'https://images.unsplash.com/photo-1569050467447-ce54b3bbc37d?w=400&h=300&fit=crop', rest:'Ramen House',  km:4.97, min:30, rat:4.97, fav:true,  status:'delivered', date:'Mar 14, 2026'},
+    {id:3, name:'Fried Rice',       price:5.59, img:'https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=400&h=300&fit=crop', rest:'Ramen House',  km:4.97, min:30, rat:4.97, fav:false, status:'delivered', date:'Mar 13, 2026'},
+    {id:4, name:'Salmon Sushi',     price:8.99, img:'https://images.unsplash.com/photo-1582450871972-ab5ca641643d?w=400&h=300&fit=crop', rest:'Sushi World',  km:5.2,  min:35, rat:4.8,  fav:true,  status:'delivered', date:'Mar 12, 2026'},
+    {id:5, name:'BBQ Wings',        price:6.99, img:'https://images.unsplash.com/photo-1527477396000-e27163b481c2?w=400&h=300&fit=crop', rest:'Jack Food',    km:2.1,  min:20, rat:4.8,  fav:false, status:'pending',   date:'Mar 17, 2026'},
+    {id:6, name:'Chocolate Cake',   price:4.49, img:'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=400&h=300&fit=crop', rest:'The Bakehouse',km:1.5,  min:15, rat:4.7,  fav:false, status:'delivered', date:'Mar 11, 2026'},
+    {id:7, name:'Dragon Roll',      price:10.99,img:'https://images.unsplash.com/photo-1617196034183-421b4040ed20?w=400&h=300&fit=crop', rest:'Sushi World',  km:5.2,  min:35, rat:4.9,  fav:false, status:'delivered', date:'Mar 10, 2026'},
+  ],
+
+  rests: [
+    {id:1, name:'Jack Food',        img:'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=400&h=250&fit=crop',    cuisine:'American – Burgers & Chicken',     rat:4.8, min:20, km:2.1,  open:true,  cats:['Burger','Chicken','Seafood']},
+    {id:2, name:'Burger Palace',    img:'https://images.unsplash.com/photo-1571091718767-18b5b1457add?w=400&h=250&fit=crop', cuisine:'Burgers & American',                rat:4.6, min:25, km:3.5,  open:true,  cats:['Burger']},
+    {id:3, name:'Ramen House',      img:'https://images.unsplash.com/photo-1569050467447-ce54b3bbc37d?w=400&h=250&fit=crop', cuisine:'Japanese – Ramen, Seafood',         rat:4.7, min:30, km:4.97, open:true,  cats:['Chinese','Seafood']},
+    {id:4, name:'Pizza Roma',       img:'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400&h=250&fit=crop', cuisine:'Italian – Pizza & Pasta',           rat:4.5, min:22, km:4.97, open:true,  cats:['Pizza']},
+    {id:5, name:'Sushi World',      img:'https://images.unsplash.com/photo-1617196034183-421b4040ed20?w=400&h=250&fit=crop', cuisine:'Japanese – Sushi & Chinese',        rat:4.9, min:35, km:5.2,  open:true,  cats:['Sushi','Chinese']},
+    {id:6, name:'Green Salads',     img:'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400&h=250&fit=crop', cuisine:'Healthy – Salads & Beverages',      rat:4.3, min:18, km:1.8,  open:true,  cats:['Salad','Beverage']},
+    {id:7, name:'The Bakehouse',    img:'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=400&h=250&fit=crop', cuisine:'Bakery, Desserts & Beverages',      rat:4.8, min:15, km:0.9,  open:true,  cats:['Bakery','Dessert','Beverage']},
+    {id:8, name:'Dragon Palace',    img:'https://images.unsplash.com/photo-1563245372-f21724e3856d?w=400&h=250&fit=crop',    cuisine:'Chinese – Dim Sum & Noodles',       rat:4.6, min:28, km:3.2,  open:false, cats:['Chinese']},
+  ],
+
+  drivers: [
+    {id:1, name:'Alex Johnson', img:'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&h=200&fit=crop&crop=face', status:'online',  rat:4.9, trips:248},
+    {id:2, name:'Maria Garcia', img:'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&h=200&fit=crop&crop=face', status:'online',  rat:4.7, trips:185},
+    {id:3, name:'James Wilson', img:'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&h=200&fit=crop&crop=face', status:'offline', rat:4.5, trips:132},
+    {id:4, name:'Sarah Lee',    img:'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&h=200&fit=crop&crop=face', status:'online',  rat:4.8, trips:310},
+    {id:5, name:'Carlos Ruiz',  img:'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=200&h=200&fit=crop&crop=face', status:'online',  rat:4.6, trips:197},
+    {id:6, name:'Emma Davis',   img:'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=200&h=200&fit=crop&crop=face', status:'offline', rat:4.4, trips:98},
+  ],
+};
+
+// Bills are separate realtime tracked
+let bills = [
+  {id:'B001', desc:'Order #007 – Dragon Roll',      amount:10.99, date:'Mar 10', status:'paid',    orderId:7},
+  {id:'B002', desc:'Order #006 – Chocolate Cake',   amount:4.49,  date:'Mar 11', status:'paid',    orderId:6},
+  {id:'B003', desc:'Order #004 – Salmon Sushi',     amount:8.99,  date:'Mar 12', status:'paid',    orderId:4},
+  {id:'B004', desc:'Order #003 – Fried Rice',       amount:5.59,  date:'Mar 13', status:'paid',    orderId:3},
+  {id:'B005', desc:'Order #002 – Japan Ramen',      amount:5.59,  date:'Mar 14', status:'paid',    orderId:2},
+  {id:'B006', desc:'Order #001 – Pepperoni Pizza',  amount:8.99,  date:'Mar 15', status:'paid',    orderId:1},
+  {id:'B007', desc:'Service Fee',                   amount:1.00,  date:'Mar 15', status:'paid',    orderId:null},
+  {id:'B008', desc:'Order #005 – BBQ Wings',        amount:6.99,  date:'Mar 17', status:'pending', orderId:5},
+];
+
+let realtimeNotifs = [
+  {id:1, ic:'🍔', txt:'Your Beef Burger order is out for delivery!',      time:'2 min ago',   unread:true,  type:'order'},
+  {id:2, ic:'⭐', txt:'Rate your last order from Ramen House',             time:'1 hr ago',    unread:true,  type:'review'},
+  {id:3, ic:'🎉', txt:'You got 20% discount on your next order!',          time:'3 hrs ago',   unread:true,  type:'promo'},
+  {id:4, ic:'✅', txt:'Order #002 delivered successfully',                  time:'Yesterday',   unread:false, type:'delivered'},
+  {id:5, ic:'🔔', txt:'New restaurant added near you: The Bakehouse',      time:'2 days ago',  unread:false, type:'info'},
+  {id:6, ic:'🦐', txt:'Seafood special: 30% off Grilled Salmon today!',   time:'3 days ago',  unread:false, type:'promo'},
+];
+
+// =========================================================
+// STATE
+// =========================================================
+let cart = [];
+let selCat = null;
+let sbCollapsed = false;
+let rpOpen = false;
+let darkMode = false;
+let notifPanelOpen = false;
+let modalDishId = null;
+let modalQty = 1;
+let nextBillId = 9;
+let orderCounter = D.totalOrders;
+let revenueTotal = D.totalRevenue;
+let customerCount = D.totalCustomers;
+
+// =========================================================
+// INIT
+// =========================================================
+window.addEventListener('DOMContentLoaded', () => {
+  renderStats();
+  renderCats();
+  renderPopular();
+  renderRecentOrders();
+  renderRests();
+  renderDrivers();
+  renderOrdersPage();
+  renderFavs();
+  renderHistoryTbl();
+  renderBillPage();
+  renderMainTbl();
+  renderCharts();
+  renderApps();
+  renderNotifs();
+  populateOrderFilter();
+  syncBalance();
+  syncAddr();
+  renderRtNotifList();
+
+  // Simulate realtime activity
+  startRealtimeSimulator();
+});
+
+// =========================================================
+// REALTIME SIMULATOR
+// =========================================================
+function startRealtimeSimulator() {
+  const events = [
+    () => { orderCounter++; revenueTotal += (Math.random()*8+4); customerCount += Math.floor(Math.random()*2); updateStats(); addRealtimeNotif('🛍️', `New order placed – ${D.dishes[Math.floor(Math.random()*D.dishes.length)].name}`, 'order'); },
+    () => { addRealtimeNotif('🛵','Driver Alex is nearby – ETA 5 mins','info'); },
+    () => { addRealtimeNotif('⭐','New 5-star review received for your last order!','review'); },
+    () => { addRealtimeNotif('🎉','Flash sale! 15% off all Pizza orders this hour','promo'); },
+    () => { addRealtimeNotif('✅','Order delivered successfully to Elm Street','delivered'); },
+  ];
+  let i = 0;
+  setInterval(() => {
+    events[i % events.length]();
+    i++;
+  }, 12000);
+}
+
+function addRealtimeNotif(ic, txt, type) {
+  const n = { id: Date.now(), ic, txt, time: 'just now', unread: true, type };
+  realtimeNotifs.unshift(n);
+  renderRtNotifList();
+  const badge = document.getElementById('notifBadge');
+  const unreadCount = realtimeNotifs.filter(x => x.unread).length;
+  badge.textContent = unreadCount;
+  badge.style.display = unreadCount > 0 ? 'flex' : 'none';
+  // Also push toast for certain types
+  const typeMap = { order:'order', promo:'info', delivered:'success', review:'info', info:'info' };
+  toast(`${ic} ${txt}`, typeMap[type] || '');
+  // Refresh notif page if open
+  renderNotifs();
+}
+
+function renderRtNotifList() {
+  const el = document.getElementById('rtNotifList');
+  if (!el) return;
+  el.innerHTML = realtimeNotifs.slice(0,8).map(n => `
+    <div class="rt-notif-item ${n.unread?'unread':''}" onclick="markNotifRead(${n.id})">
+      <div class="rt-notif-ic">${n.ic}</div>
+      <div>
+        <div class="rt-notif-txt">${n.txt}</div>
+        <div class="rt-notif-time">${n.time}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleNotifPanel() {
+  notifPanelOpen = !notifPanelOpen;
+  document.getElementById('rtNotifPanel').classList.toggle('open', notifPanelOpen);
+}
+
+function markNotifRead(id) {
+  const n = realtimeNotifs.find(x => x.id === id);
+  if (n) n.unread = false;
+  renderRtNotifList();
+  const unread = realtimeNotifs.filter(x => x.unread).length;
+  const badge = document.getElementById('notifBadge');
+  badge.textContent = unread;
+  badge.style.display = unread > 0 ? 'flex' : 'none';
+}
+
+function markAllRead() {
+  realtimeNotifs.forEach(n => n.unread = false);
+  renderRtNotifList();
+  document.getElementById('notifBadge').style.display = 'none';
+  renderNotifs();
+  toast('All notifications marked as read');
+}
+
+// Close notif panel when clicking outside
+document.addEventListener('click', e => {
+  const panel = document.getElementById('rtNotifPanel');
+  const btn   = document.getElementById('notifBtn');
+  if (notifPanelOpen && !panel.contains(e.target) && !btn.contains(e.target)) {
+    notifPanelOpen = false;
+    panel.classList.remove('open');
+  }
+});
+
+// =========================================================
+// DARK MODE
+// =========================================================
+function toggleDark() {
+  darkMode = !darkMode;
+  applyDark();
+}
+function setTheme(t) {
+  darkMode = (t === 'dark');
+  applyDark();
+  document.getElementById('sub-light').classList.toggle('active', !darkMode);
+  document.getElementById('sub-dark').classList.toggle('active', darkMode);
+}
+function applyDark() {
+  document.body.classList.toggle('dark', darkMode);
+  document.getElementById('darkToggle').textContent = darkMode ? '☀️' : '🌙';
+}
+
+// =========================================================
+// SIDEBAR
+// =========================================================
+function toggleSidebar() {
+  sbCollapsed = !sbCollapsed;
+  document.getElementById('sidebar').classList.toggle('collapsed', sbCollapsed);
+}
+function openMobSidebar() {
+  document.getElementById('sidebar').classList.add('mob-open');
+  document.getElementById('mobOverlay').classList.add('show');
+}
+function closeMobSidebar() {
+  document.getElementById('sidebar').classList.remove('mob-open');
+  document.getElementById('mobOverlay').classList.remove('show');
+}
+
+// =========================================================
+// NAVIGATION
+// =========================================================
+function navClick(pageId, navId, el) {
+  if (el) {
+    const sm = el.querySelector('.sub-menu');
+    if (sm) {
+      const isOpen = el.classList.contains('open');
+      el.classList.toggle('open', !isOpen);
+      sm.classList.toggle('open', !isOpen);
+    }
+  }
+  showPage(pageId);
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const target = navId ? document.getElementById(navId) : null;
+  if (target) target.classList.add('active');
+  closeMobSidebar();
+}
+
+function subNav(e, pageId, subId) {
+  e.stopPropagation();
+  document.querySelectorAll('.sub-item').forEach(s => s.classList.remove('active'));
+  e.target.classList.add('active');
+  showPage(pageId);
+  closeMobSidebar();
+}
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const t = document.getElementById('page-' + id);
+  if (t) t.classList.add('active');
+}
+
+// =========================================================
+// STATS (REALTIME)
+// =========================================================
+function updateStats() {
+  D.totalOrders  = orderCounter;
+  D.totalRevenue = revenueTotal;
+  D.totalCustomers = customerCount;
+  renderStats();
+  renderCharts();
+}
+
+function renderStats() {
+  const el = document.getElementById('statsGrid');
+  if (!el) return;
+  const stats = [
+    {label:'Total Orders',  val: D.totalOrders.toLocaleString(),       chg:'↑ Real-time',    icon:'📦'},
+    {label:'Revenue',       val: '$'+D.totalRevenue.toFixed(0),         chg:'↑ Live tracking', icon:'💰'},
+    {label:'Customers',     val: D.totalCustomers.toLocaleString(),      chg:'↑ Growing',       icon:'👥'},
+    {label:'Avg Rating',    val: '⭐ '+D.avgRating.toFixed(1),           chg:'Based on reviews',icon:'⭐'},
+  ];
+  el.innerHTML = stats.map(s => `
+    <div class="stat-card">
+      <div class="stat-label">${s.label}</div>
+      <div class="stat-value">${s.val}</div>
+      <div class="stat-change">${s.chg}</div>
+    </div>
+  `).join('');
+  // Update charts rating
+  const cv = document.getElementById('chartRatingVal');
+  const cc = document.getElementById('chartReviewCount');
+  if (cv) cv.textContent = D.avgRating.toFixed(1);
+  if (cc) cc.textContent = 'Based on '+D.totalCustomers.toLocaleString()+' reviews';
+}
+
+// =========================================================
+// CATEGORIES
+// =========================================================
+function renderCats() {
+  const el = document.getElementById('catsRow');
+  if (!el) return;
+  el.innerHTML = D.cats.map((c,i) => `
+    <div class="cat-card ${selCat===c.name?'active':''}" style="animation-delay:${i*.05}s" onclick="filterCat('${c.name}',this)">
+      <div class="cat-icon">${c.icon}</div>
+      <div class="cat-name">${c.name}</div>
+      <div class="cat-cnt">${c.cnt} items</div>
+    </div>
+  `).join('');
+}
+
+function filterCat(name, el) {
+  selCat = selCat === name ? null : name;
+  document.querySelectorAll('.cat-card').forEach(c => c.classList.remove('active'));
+  if (selCat) el.classList.add('active');
+  renderPopular();
+}
+
+// =========================================================
+// DISH HELPERS
+// =========================================================
+function stars(r) {
+  return [1,2,3,4,5].map(i=>`<span class="star ${i<=Math.round(r)?'on':''}">${i<=Math.round(r)?'★':'☆'}</span>`).join('');
+}
+
+function dishCard(d, i) {
+  return `
+    <div class="dish-card" style="animation-delay:${i*.06}s" onclick="openDishModal(${d.id})">
+      <div class="dish-img-w">
+        <img class="dish-img" src="${d.img}" alt="${d.name}" loading="lazy"
+          onerror="this.src='https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=400&h=300&fit=crop'" />
+        ${d.badge?`<span class="dish-badge ${d.bc}">${d.badge}</span>`:''}
+        <button class="dish-fav" onclick="event.stopPropagation();toggleFav(${d.id},this)">${d.fav?'❤️':'🤍'}</button>
+      </div>
+      <div class="dish-info">
+        <div class="dish-rating">${stars(d.rat)} <span style="font-size:11px;color:var(--muted);margin-left:3px">${d.rat}</span></div>
+        <div class="dish-cat-tag">${d.cat}</div>
+        <div class="dish-name">${d.name}</div>
+        <div class="dish-foot">
+          <span class="dish-price">$${d.price.toFixed(2)}</span>
+          <button class="add-btn" onclick="event.stopPropagation();addToCart(${d.id})" title="Add to cart">+</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// =========================================================
+// DISH MODAL
+// =========================================================
+function openDishModal(id) {
+  const d = D.dishes.find(x => x.id === id);
+  if (!d) return;
+  modalDishId = id;
+  modalQty = 1;
+  document.getElementById('dishModalImg').src   = d.img;
+  document.getElementById('dishModalImg').alt   = d.name;
+  document.getElementById('dishModalName').textContent = d.name;
+  document.getElementById('dishModalPrice').textContent = '$'+d.price.toFixed(2);
+  document.getElementById('dishModalDesc').textContent  = d.desc || 'A delicious dish prepared with fresh ingredients.';
+  document.getElementById('modalQtyVal').textContent   = 1;
+  document.getElementById('modalItemTotal').textContent = '$'+d.price.toFixed(2);
+  openModal('dishModal');
+}
+function modalQtyChange(delta) {
+  const d = D.dishes.find(x => x.id === modalDishId);
+  if (!d) return;
+  modalQty = Math.max(1, modalQty + delta);
+  document.getElementById('modalQtyVal').textContent   = modalQty;
+  document.getElementById('modalItemTotal').textContent = '$'+(d.price*modalQty).toFixed(2);
+}
+function addFromModal() {
+  if (!modalDishId) return;
+  const d = D.dishes.find(x => x.id === modalDishId);
+  if (!d) return;
+  for(let i=0;i<modalQty;i++) addToCartSilent(modalDishId);
+  closeModal('dishModal');
+  toast(`🛒 ${modalQty}× "${d.name}" added!`, 'success');
+  addOrderActivity(d);
+}
+
+// =========================================================
+// POPULAR DISHES
+// =========================================================
+function renderPopular() {
+  const el = document.getElementById('popularDishes');
+  if (!el) return;
+  let list = D.dishes.filter(d => d.pop);
+  if (selCat) list = list.filter(d => d.cat === selCat);
+  el.innerHTML = list.length
+    ? list.map((d,i) => dishCard(d,i)).join('')
+    : `<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--muted)">No dishes in "${selCat}".</div>`;
+}
+
+// =========================================================
+// RECENT ORDERS
+// =========================================================
+function renderRecentOrders() {
+  const el = document.getElementById('recentOrders');
+  if (!el) return;
+  el.innerHTML = D.orders.slice(0,5).map((o,i) => `
+    <div class="order-card" style="animation-delay:${i*.08}s">
+      <div class="order-img-w">
+        <img class="order-img" src="${o.img}" alt="${o.name}" loading="lazy" />
+        <button class="order-fav" onclick="toggleOrderFav(${o.id},this)">${o.fav?'❤️':'🤍'}</button>
+      </div>
+      <div class="order-info">
+        <div class="order-name">${o.name}</div>
+        <div class="order-price">$${o.price.toFixed(2)}</div>
+        <div class="order-meta"><span>📍 ${o.km} km</span><span>•</span><span>⏱ ${o.min} min</span></div>
+        <div style="font-size:11px;margin-top:4px">${stars(o.rat)} <span style="color:var(--muted)">${o.rat}</span></div>
+        <span class="status-badge ${o.status}" style="margin-top:5px">${o.status}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+// =========================================================
+// RESTAURANTS + MENU DRILL-DOWN
+// =========================================================
+function renderRests() {
+  const el = document.getElementById('restsGrid');
+  if (!el) return;
+  el.innerHTML = D.rests.map((r,i) => `
+    <div class="rest-card" style="animation-delay:${i*.07}s">
+      <div style="position:relative;overflow:hidden">
+        <img src="${r.img}" alt="${r.name}" loading="lazy"
+          onerror="this.src='https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=400&h=250&fit=crop'" />
+        ${!r.open?'<div style="position:absolute;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:700">🔴 Closed</div>':''}
+      </div>
+      <div class="rest-info">
+        <div class="rest-name">${r.name}</div>
+        <div class="rest-cuisine">${r.cuisine}</div>
+        <div class="rest-meta">
+          <span>⭐ ${r.rat}</span><span>•</span><span>⏱ ${r.min}min</span><span>•</span><span>📍 ${r.km}km</span>
+        </div>
+        <span class="rest-open-badge">${r.open?'🟢 Open Now':'🔴 Closed'}</span>
+        <button class="view-menu-btn" onclick="openRestMenu(${r.id})" ${!r.open?'disabled style="opacity:.5;cursor:not-allowed"':''}>View Menu →</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openRestMenu(restId) {
+  const r = D.rests.find(x => x.id === restId);
+  if (!r) return;
+  // Build header
+  const hdr = document.getElementById('restMenuHeader');
+  hdr.innerHTML = `
+    <button class="back-btn" onclick="navClick('restaurants','nav-restaurants')">← Back</button>
+    <img class="rest-menu-img" src="${r.img}" alt="${r.name}"
+      onerror="this.src='https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=400&h=250&fit=crop'" />
+    <div class="rest-menu-info">
+      <div class="rest-menu-name">${r.name}</div>
+      <div class="rest-menu-meta">
+        <span>⭐ ${r.rat}</span>
+        <span>⏱ ${r.min} min delivery</span>
+        <span>📍 ${r.km} km away</span>
+        <span>${r.cuisine}</span>
+      </div>
+    </div>
+  `;
+  // Filter dishes to this restaurant
+  const menuEl = document.getElementById('restMenuDishes');
+  const dishes = D.dishes.filter(d => d.rest === restId);
+  document.getElementById('restMenuTitle').textContent = `Menu (${dishes.length} items)`;
+  menuEl.innerHTML = dishes.length
+    ? dishes.map((d,i) => dishCard(d,i)).join('')
+    : '<div style="color:var(--muted);padding:40px;text-align:center">No dishes available.</div>';
+
+  // Nav to rest-menu page
+  showPage('rest-menu');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('nav-restaurants').classList.add('active');
+}
+
+// =========================================================
+// DRIVERS
+// =========================================================
+function renderDrivers() {
+  const el = document.getElementById('driversGrid');
+  if (!el) return;
+  el.innerHTML = D.drivers.map((d,i) => `
+    <div class="driver-card" style="animation-delay:${i*.07}s" onclick="toast('Viewing ${d.name}')">
+      <img class="driver-av" src="${d.img}" alt="${d.name}" loading="lazy" />
+      <div class="driver-name">${d.name}</div>
+      <span class="driver-status ${d.status}">${d.status==='online'?'🟢 Online':'🔴 Offline'}</span>
+      <div class="driver-rating">⭐ ${d.rat} · ${d.trips} trips</div>
+    </div>
+  `).join('');
+}
+
+// =========================================================
+// ORDER PAGE
+// =========================================================
+function populateOrderFilter() {
+  const sel = document.querySelector('#page-orders select');
+  if (!sel) return;
+  const cats = [...new Set(D.dishes.map(d => d.cat))].sort();
+  cats.forEach(c => {
+    const o = document.createElement('option');
+    o.value = c; o.textContent = c;
+    sel.appendChild(o);
+  });
+}
+
+function filterOrdersPage(cat) {
+  const el = document.getElementById('orderDishes');
+  if (!el) return;
+  const list = cat ? D.dishes.filter(d => d.cat === cat) : D.dishes;
+  el.innerHTML = list.map((d,i) => dishCard(d,i)).join('');
+}
+
+function renderOrdersPage() {
+  const el = document.getElementById('orderDishes');
+  if (el) el.innerHTML = D.dishes.map((d,i) => dishCard(d,i)).join('');
+}
+
+// =========================================================
+// FAVORITES
+// =========================================================
+function renderFavs() {
+  const el = document.getElementById('favDishes');
+  if (!el) return;
+  const f = D.dishes.filter(d => d.fav);
+  el.innerHTML = f.length
+    ? f.map((d,i) => dishCard(d,i)).join('')
+    : `<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--muted)">❤️ No favorites yet. Add some!</div>`;
+}
+
+function toggleFav(id, btn) {
+  const d = D.dishes.find(x => x.id === id);
+  if (!d) return;
+  d.fav = !d.fav;
+  btn.textContent = d.fav ? '❤️' : '🤍';
+  btn.style.animation = 'pulse .3s ease';
+  setTimeout(() => btn.style.animation='', 350);
+  toast(d.fav ? `❤️ "${d.name}" added to favorites` : 'Removed from favorites');
+  renderFavs();
+}
+
+function toggleOrderFav(id, btn) {
+  const o = D.orders.find(x => x.id === id);
+  if (!o) return;
+  o.fav = !o.fav;
+  btn.textContent = o.fav ? '❤️' : '🤍';
+}
+
+// =========================================================
+// HISTORY TABLE
+// =========================================================
+function renderHistoryTbl() {
+  const el = document.getElementById('historyTbl');
+  if (!el) return;
+  el.innerHTML = `<thead><tr><th>#</th><th>Dish</th><th>Restaurant</th><th>Price</th><th>Status</th><th>Date</th></tr></thead>
+  <tbody>${D.orders.map((o) => `<tr>
+    <td><strong>#${String(o.id).padStart(3,'0')}</strong></td>
+    <td><div style="display:flex;align-items:center;gap:10px">
+      <img src="${o.img}" style="width:36px;height:36px;border-radius:8px;object-fit:cover" loading="lazy"/>
+      ${o.name}</div></td>
+    <td>${o.rest}</td>
+    <td><strong>$${o.price.toFixed(2)}</strong></td>
+    <td><span class="status-badge ${o.status}">${o.status[0].toUpperCase()+o.status.slice(1)}</span></td>
+    <td>${o.date}</td>
+  </tr>`).join('')}</tbody>`;
+}
+
+// =========================================================
+// BILL PAGE (REALTIME)
+// =========================================================
+function renderBillPage() {
+  renderBillSummary();
+  renderBillTbl();
+}
+
+function renderBillSummary() {
+  const el = document.getElementById('billSummary');
+  if (!el) return;
+  const paid    = bills.filter(b => b.status==='paid').reduce((s,b) => s+b.amount, 0);
+  const pending = bills.filter(b => b.status==='pending').reduce((s,b) => s+b.amount, 0);
+  const total   = bills.reduce((s,b) => s+b.amount, 0);
+  el.innerHTML = `
+    <div class="bill-sum-card">
+      <div class="bill-sum-val" style="color:var(--green-600)">$${total.toFixed(2)}</div>
+      <div class="bill-sum-lbl">Total Billed</div>
+    </div>
+    <div class="bill-sum-card">
+      <div class="bill-sum-val" style="color:#065f46">$${paid.toFixed(2)}</div>
+      <div class="bill-sum-lbl">Paid</div>
+    </div>
+    <div class="bill-sum-card">
+      <div class="bill-sum-val" style="color:#92400e">$${pending.toFixed(2)}</div>
+      <div class="bill-sum-lbl">Pending</div>
+    </div>
+    <div class="bill-sum-card">
+      <div class="bill-sum-val">${bills.length}</div>
+      <div class="bill-sum-lbl">Transactions</div>
+    </div>
+  `;
+  const badge = document.getElementById('billTotalBadge');
+  if (badge) badge.textContent = `Total: $${total.toFixed(2)}`;
+}
+
+function renderBillTbl() {
+  const el = document.getElementById('billTbl');
+  if (!el) return;
+  el.innerHTML = `<thead><tr><th>#</th><th>Description</th><th>Amount</th><th>Date</th><th>Status</th><th>Action</th></tr></thead>
+  <tbody>${bills.map(b => `<tr>
+    <td><strong>${b.id}</strong></td>
+    <td>${b.desc}</td>
+    <td><strong>$${b.amount.toFixed(2)}</strong></td>
+    <td>${b.date}</td>
+    <td><span class="status-badge ${b.status==='paid'?'paid':'pending'}">${b.status==='paid'?'✅ Paid':'⏳ Pending'}</span></td>
+    <td>${b.status==='pending'
+      ? `<button onclick="payBill('${b.id}')" style="background:var(--green-600);color:#fff;border:none;border-radius:8px;padding:5px 12px;font-size:12px;font-weight:700;cursor:pointer">Pay Now</button>`
+      : '<span style="font-size:12px;color:var(--muted)">Paid ✓</span>'
+    }</td>
+  </tr>`).join('')}</tbody>`;
+}
+
+function payBill(id) {
+  const b = bills.find(x => x.id === id);
+  if (!b) return;
+  if (D.balance < b.amount) { toast('Insufficient balance!','error'); return; }
+  b.status = 'paid';
+  D.balance -= b.amount;
+  syncBalance();
+  renderBillPage();
+  addRealtimeNotif('💳', `Bill ${b.id} paid: $${b.amount.toFixed(2)}`, 'order');
+  toast(`✅ Bill ${id} paid successfully!`, 'success');
+}
+
+// =========================================================
+// ORDER ACTIVITY (adds to bill & history)
+// =========================================================
+function addOrderActivity(dish) {
+  orderCounter++;
+  revenueTotal += dish.price;
+  const newOrder = {
+    id: D.orders.length + 1,
+    name: dish.name,
+    price: dish.price,
+    img: dish.img,
+    rest: D.rests.find(r => r.id === dish.rest)?.name || 'FoodDesk',
+    km: +(Math.random()*4+1).toFixed(1),
+    min: Math.floor(Math.random()*20+15),
+    rat: dish.rat,
+    fav: false,
+    status: 'pending',
+    date: 'Mar 17, 2026'
+  };
+  D.orders.unshift(newOrder);
+  // Add bill
+  const billId = 'B' + String(nextBillId++).padStart(3,'0');
+  bills.push({
+    id: billId,
+    desc: `Order #${String(newOrder.id).padStart(3,'0')} – ${dish.name}`,
+    amount: dish.price,
+    date: 'Mar 17',
+    status: 'pending',
+    orderId: newOrder.id
+  });
+  updateStats();
+  renderHistoryTbl();
+  renderBillPage();
+  renderRecentOrders();
+}
+
+// =========================================================
+// MAIN TABLE
+// =========================================================
+function renderMainTbl() {
+  const el = document.getElementById('mainTbl');
+  if (!el) return;
+  el.innerHTML = `<thead><tr><th>#</th><th>Dish</th><th>Category</th><th>Price</th><th>Rating</th><th>Action</th></tr></thead>
+  <tbody>${D.dishes.map((d,i) => `<tr>
+    <td>${i+1}</td>
+    <td><div style="display:flex;align-items:center;gap:10px">
+      <img src="${d.img}" style="width:36px;height:36px;border-radius:8px;object-fit:cover" loading="lazy"/>
+      ${d.name}</div></td>
+    <td>${d.cat}</td>
+    <td><strong>$${d.price.toFixed(2)}</strong></td>
+    <td style="color:#f59e0b">${stars(d.rat)} ${d.rat}</td>
+    <td><button onclick="addToCart(${d.id})" style="background:var(--green-600);color:#fff;border:none;border-radius:8px;padding:5px 12px;font-size:12px;font-weight:700;cursor:pointer">+ Add</button></td>
+  </tr>`).join('')}</tbody>`;
+}
+
+// =========================================================
+// CHARTS
+// =========================================================
+function renderCharts() {
+  const orders = Math.min(orderCounter, 999);
+  const wk  = [32,45,28,60,52,78, Math.min(orders % 90 + 30, 90)];
+  const wkl = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  buildBars('wkChart','wkLabels',wk,wkl,'linear-gradient(to top,var(--green-700),var(--green-500))');
+
+  const mo  = [820,940,760,1100,980,1250,870,1400,1180,1320,1050, Math.round(revenueTotal % 1000 + 800)];
+  const mol = ['J','F','M','A','M','J','J','A','S','O','N','D'];
+  buildBars('moChart','moLabels',mo,mol,'linear-gradient(to top,#f97316,#fbbf24)');
+
+  const catEl = document.getElementById('catChartBars');
+  if (catEl) {
+    const cats = [
+      {n:'Burger',  p:28, c:'var(--green-600)'},
+      {n:'Chicken', p:22, c:'var(--orange)'},
+      {n:'Pizza',   p:18, c:'#ef4444'},
+      {n:'Chinese', p:14, c:'#6366f1'},
+      {n:'Sushi',   p:10, c:'#ec4899'},
+      {n:'Other',   p:8,  c:'var(--muted)'},
+    ];
+    catEl.innerHTML = cats.map(c=>`
+      <div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+          <span style="font-weight:700">${c.n}</span><span style="color:var(--muted)">${c.p}%</span>
+        </div>
+        <div style="background:var(--border);border-radius:99px;height:8px;overflow:hidden">
+          <div style="background:${c.c};width:${c.p}%;height:100%;border-radius:99px;transition:width .8s ease"></div>
+        </div>
+      </div>
+    `).join('');
+  }
+}
+
+function buildBars(chartId, labelId, data, labels, bg) {
+  const ce = document.getElementById(chartId);
+  const le = document.getElementById(labelId);
+  if (!ce) return;
+  const mx = Math.max(...data);
+  ce.innerHTML = data.map((v,i) => `<div class="bar" style="height:${(v/mx)*100}%;background:${bg}" title="${labels[i]}: ${v}"></div>`).join('');
+  if (le) le.innerHTML = labels.map(l=>`<div class="bar-label">${l}</div>`).join('');
+}
+
+// =========================================================
+// APPS
+// =========================================================
+function renderApps() {
+  const el = document.getElementById('appsGrid');
+  if (!el) return;
+  const apps = [
+    {n:'Food Tracker', ic:'🥗', d:'Track daily nutrition'},
+    {n:'Delivery Map', ic:'🗺️', d:'Real-time tracking'},
+    {n:'Menu Builder', ic:'📋', d:'Create custom menus'},
+    {n:'Analytics',    ic:'📊', d:'Business insights'},
+    {n:'Reviews',      ic:'⭐', d:'Manage customer feedback'},
+    {n:'Coupons',      ic:'🎁', d:'Discount campaigns'},
+  ];
+  el.innerHTML = apps.map((a,i)=>`
+    <div class="rest-card" style="animation-delay:${i*.07}s" onclick="toast('Opening ${a.n}...','info')">
+      <div style="height:100px;display:flex;align-items:center;justify-content:center;font-size:44px;background:var(--green-50)">${a.ic}</div>
+      <div class="rest-info"><div class="rest-name">${a.n}</div><div class="rest-cuisine">${a.d}</div></div>
+    </div>
+  `).join('');
+}
+
+// =========================================================
+// NOTIFICATIONS PAGE
+// =========================================================
+function renderNotifs() {
+  const el = document.getElementById('notifList');
+  if (!el) return;
+  el.innerHTML = realtimeNotifs.map(n=>`
+    <div class="notif-item ${n.unread?'unread':''}" onclick="markNotifRead(${n.id})">
+      <div style="font-size:24px">${n.ic}</div>
+      <div style="flex:1">
+        <div style="font-size:13.5px;font-weight:${n.unread?700:500}">${n.txt}</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:4px">${n.time}</div>
+      </div>
+      ${n.unread?'<div class="notif-dot-ic"></div>':''}
+    </div>
+  `).join('');
+  // Update badge
+  const unread = realtimeNotifs.filter(x => x.unread).length;
+  const badge = document.getElementById('notifBadge');
+  if (badge) { badge.textContent = unread; badge.style.display = unread>0?'flex':'none'; }
+}
+
+// =========================================================
+// CART
+// =========================================================
+function addToCart(id) {
+  const dish = D.dishes.find(d => d.id === id);
+  if (!dish) return;
+  addToCartSilent(id);
+  toast(`🛒 "${dish.name}" added!`, 'success');
+  const fab = document.getElementById('cartFab');
+  fab.style.animation = 'bounce .4s ease';
+  setTimeout(() => fab.style.animation='', 450);
+  addOrderActivity(dish);
+}
+
+function addToCartSilent(id) {
+  const dish = D.dishes.find(d => d.id === id);
+  if (!dish) return;
+  const ex = cart.find(c => c.id === id);
+  if (ex) { ex.qty++; }
+  else { cart.push({...dish, qty:1}); }
+  renderCart();
+}
+
+function updateQty(id, delta) {
+  const item = cart.find(c => c.id === id);
+  if (!item) return;
+  item.qty += delta;
+  if (item.qty <= 0) { cart = cart.filter(c => c.id !== id); toast('Item removed'); }
+  renderCart();
+  // Update bill totals
+  renderBillPage();
+}
+
+function renderCart() {
+  const itemsEl  = document.getElementById('cartItemsList');
+  const emptyEl  = document.getElementById('cartEmpty');
+  const sumEl    = document.getElementById('cartSummary');
+  const cntEl    = document.getElementById('cartCount');
+  const totalEl  = document.getElementById('cartTotal');
+  const subEl    = document.getElementById('cartSub');
+  const fabBadge = document.getElementById('cartFabBadge');
+
+  const totalQty = cart.reduce((s,c) => s+c.qty, 0);
+  cntEl.textContent = totalQty + ' Item' + (totalQty!==1?'s':'');
+  fabBadge.textContent = totalQty;
+  fabBadge.style.display = totalQty > 0 ? 'flex' : 'none';
+
+  if (cart.length === 0) {
+    emptyEl.style.display = 'block';
+    itemsEl.innerHTML = '';
+    sumEl.style.display = 'none';
+    return;
+  }
+  emptyEl.style.display = 'none';
+  sumEl.style.display = 'block';
+
+  const sub = cart.reduce((s,c) => s + c.price*c.qty, 0);
+  if (subEl) subEl.textContent = '$'+sub.toFixed(2);
+  totalEl.textContent = '$' + (sub + 3).toFixed(2); // +$1 service +$2 delivery
+
+  itemsEl.innerHTML = cart.map(c => `
+    <div class="cart-item">
+      <img class="cart-item-img" src="${c.img}" alt="${c.name}" loading="lazy"
+        onerror="this.src='https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=400&h=300&fit=crop'" />
+      <div class="cart-item-info">
+        <div class="cart-item-name">${c.name}</div>
+        <div class="cart-item-sub">${c.cat} · $${c.price.toFixed(2)} each</div>
+      </div>
+      <div class="cart-qty-ctrl">
+        <button class="qty-btn" onclick="updateQty(${c.id},-1)">−</button>
+        <span class="qty-val">${c.qty}</span>
+        <button class="qty-btn" onclick="updateQty(${c.id},1)">+</button>
+      </div>
+      <div class="cart-item-price">$${(c.price*c.qty).toFixed(2)}</div>
+    </div>
+  `).join('');
+}
+
+function doCheckout() {
+  if (!cart.length) { toast('Cart is empty!','error'); return; }
+  const sub   = cart.reduce((s,c) => s+c.price*c.qty, 0);
+  const total = sub + 3;
+  if (D.balance < total) { toast('Insufficient balance! Please top up.','error'); return; }
+  D.balance -= total;
+  // Build summary text
+  const items = cart.map(c => `${c.qty}× ${c.name}`).join(', ');
+  document.getElementById('checkoutSummary').innerHTML = `
+    <div style="margin-bottom:6px;font-weight:700">Items: <span style="font-weight:500">${items}</span></div>
+    <div>Subtotal: $${sub.toFixed(2)} &nbsp;|&nbsp; Service: $1.00 &nbsp;|&nbsp; Delivery: $2.00</div>
+    <div style="font-weight:900;margin-top:6px;color:var(--green-700)">Total paid: $${total.toFixed(2)}</div>
+  `;
+  // Add checkout bill entry
+  const billId = 'B' + String(nextBillId++).padStart(3,'0');
+  bills.push({
+    id: billId,
+    desc: `Checkout – ${cart.length} item(s) (${items.substring(0,40)}...)`,
+    amount: total,
+    date: 'Mar 17',
+    status: 'paid',
+    orderId: null
+  });
+  cart = [];
+  renderCart();
+  syncBalance();
+  renderBillPage();
+  openModal('checkoutModal');
+  addRealtimeNotif('🎉','Your order has been placed and is being prepared!','order');
+}
+
+function quickAddWings() {
+  const w = D.dishes.find(d => d.name === 'BBQ Wings');
+  if (w) addToCart(w.id);
+}
+
+// =========================================================
+// BALANCE
+// =========================================================
+function syncBalance() {
+  document.getElementById('balAmt').textContent = '$' + D.balance.toLocaleString('en-US',{minimumFractionDigits:2});
+}
+
+function doTopUp() {
+  const v = parseFloat(document.getElementById('topUpAmt').value);
+  if (!v || v<=0) { toast('Enter a valid amount','error'); return; }
+  D.balance += v;
+  syncBalance();
+  closeModal('topUpModal');
+  document.getElementById('topUpAmt').value = '';
+  addRealtimeNotif('💳',`Wallet topped up: +$${v.toFixed(2)}`,'order');
+  toast(`💳 $${v.toFixed(2)} added to wallet!`,'success');
+}
+
+function doTransfer() {
+  const to = document.getElementById('transferTo').value.trim();
+  const v  = parseFloat(document.getElementById('transferAmt').value);
+  if (!to)      { toast('Enter recipient','error'); return; }
+  if (!v||v<=0) { toast('Enter valid amount','error'); return; }
+  if (v>D.balance) { toast('Insufficient balance!','error'); return; }
+  D.balance -= v;
+  syncBalance();
+  closeModal('transferModal');
+  document.getElementById('transferTo').value='';
+  document.getElementById('transferAmt').value='';
+  toast(`✈️ $${v.toFixed(2)} sent to ${to}!`,'success');
+}
+
+// =========================================================
+// ADDRESS
+// =========================================================
+function syncAddr() {
+  document.getElementById('addrStreet').textContent = D.addr.street;
+  document.getElementById('addrCity').textContent   = D.addr.city;
+  document.getElementById('addrNote').textContent   = D.addr.note || '';
+}
+
+function doAddress() {
+  const s = document.getElementById('newStreet').value.trim();
+  const c = document.getElementById('newCity').value.trim();
+  if (!s||!c) { toast('Fill all fields','error'); return; }
+  D.addr.street=s; D.addr.city=c;
+  syncAddr();
+  closeModal('addressModal');
+  toast('📍 Address updated!','success');
+}
+
+function doNote() {
+  D.addr.note = document.getElementById('noteInput').value;
+  syncAddr();
+  closeModal('noteModal');
+  toast('Note saved!','success');
+}
+
+// =========================================================
+// SEARCH
+// =========================================================
+function handleSearch(val) {
+  showPage('dashboard');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('nav-dashboard').classList.add('active');
+  const el = document.getElementById('popularDishes');
+  if (!el) return;
+  if (!val.trim()) { renderPopular(); return; }
+  const filtered = D.dishes.filter(d =>
+    d.name.toLowerCase().includes(val.toLowerCase()) ||
+    d.cat.toLowerCase().includes(val.toLowerCase()) ||
+    (d.desc && d.desc.toLowerCase().includes(val.toLowerCase()))
+  );
+  el.innerHTML = filtered.length
+    ? filtered.map((d,i) => dishCard(d,i)).join('')
+    : `<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--muted)">No results for "${val}"</div>`;
+}
+
+// =========================================================
+// MODAL
+// =========================================================
+function openModal(id) {
+  if (id==='addressModal') {
+    document.getElementById('newStreet').value = D.addr.street;
+    document.getElementById('newCity').value   = D.addr.city;
+  }
+  if (id==='noteModal') document.getElementById('noteInput').value = D.addr.note||'';
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+document.querySelectorAll('.overlay').forEach(ov => {
+  ov.addEventListener('click', e => { if(e.target===ov) ov.classList.remove('open'); });
+});
+
+// =========================================================
+// RIGHT PANEL (mobile)
+// =========================================================
+function toggleRightPanel() {
+  rpOpen = !rpOpen;
+  document.getElementById('rightPanel').classList.toggle('open', rpOpen);
+}
+
+// =========================================================
+// TOAST
+// =========================================================
+function toast(msg, type='') {
+  const tc = document.getElementById('toastContainer');
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.textContent = msg;
+  tc.appendChild(t);
+  setTimeout(() => {
+    t.style.opacity='0'; t.style.transform='translateX(20px)';
+    setTimeout(() => t.remove(), 350);
+  }, 3500);
+}
+</script>
+</body>
+</html>
